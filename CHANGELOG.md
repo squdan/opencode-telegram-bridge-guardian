@@ -1,0 +1,65 @@
+# Changelog
+
+Todas las fechas usan el formato AAAA-MM-DD. Cada entrada describe el comportamiento que ofrece el proyecto
+y la garantía que mantiene, no un inventario de funciones.
+
+## [1.0.0] - 2026-12-01
+
+Primera versión pública. El plugin se distribuye como directorio TypeScript para OpenCode V2 y se instala
+copiando `plugins/telegram-bridge-guardian/` en el directorio de plugins de OpenCode.
+
+### Puente con Telegram
+
+- Panel operativo por solicitud y sesión raíz, con estado, duración, último paso, actividad, permisos
+  pendientes, decisiones, tokens y coste.
+- Notificaciones seleccionables de inicio, progreso, cierre, error, interrupción y cambios de modelo o agente.
+- Tarjetas de permiso y de formulario con botones, comandos y respuesta de texto, correlacionadas por
+  `requestID`.
+- Comandos de sesión, permisos, auditoría, configuración y diagnóstico.
+- Entrega con reintentos, backoff, tratamiento de `429` y HTTP 409, y fallback de HTML a texto plano.
+- Historial efímero por sesión y limpieza al iniciar otra petición o al parar el plugin.
+
+### Permisos y seguridad
+
+- Motor determinista de capacidades, riesgo y recomendación local antes de publicar una tarjeta.
+- Autoaprobación opcional con OpenCode Go, desactivada por defecto y reiniciada al cambiar de modelo.
+- Precheck con comando completo, hash coincidente, confianza mínima y política de capacidades.
+- El LLM solo puede vetar o añadir capacidades; nunca autoriza por sí solo.
+- Excepción acotada de `unknown` en el perfil amplio, marcada en el informe y limitada por confianza,
+  integridad y capacidades prohibidas.
+- Identidad por chat autorizado, allowlist y aislamiento por workspace.
+- Redacción centralizada de secretos, truncado de campos y saneamiento de controles bidi y zero-width.
+- Límite de 64 bytes en `callback_data` y escape HTML en todos los mensajes.
+
+### Análisis de comandos
+
+- AST real para shells POSIX, PowerShell, cmd y Nushell, con herencia de plataforma y dialecto.
+- Catálogo por sistema operativo, aplicación y herramienta, con capacidades, riesgo y motivos.
+- Detección de tuberías, redirecciones, subshells, heredocs, wrappers, `find -exec`, `xargs` y scripts de
+  proyecto.
+- Fail-closed: una región no interpretada, un comando desconocido o una ruta dudosa se convierten en
+  `unknown` o revisión.
+- La detección de shell no confunde `PSModulePath` de un Linux con PowerShell instalado con el shell efectivo.
+- Contención de rutas, symlinks y rutas sensibles, con aislamiento por workspace y rutas seguras explícitas.
+- `git tag`, `git tag -l`, `git tag --list`, `git tag -n` y `git tag -v` se tratan como lectura. Crear,
+  forzar o borrar etiquetas se trata como escritura; el borrado añade `fs.delete`.
+
+### Compatibilidad
+
+- OpenCode 2.3.0 o superior; validado con 2.4.3.
+- Windows nativo, WSL, Linux, macOS, BSD, Android/Termux, Cygwin y MSYS/Git Bash.
+- Node.js 22.22.2 o superior para desarrollo, typecheck y tests.
+- Adaptadores de canal y runtime separados de la lógica de dominio.
+
+### Desarrollo y documentación
+
+- TypeScript estricto, tests con `node:test` y contratos de tipos separados.
+- Tipos de Node alineados con el mínimo soportado (22.x) y compatibilidad con `@types/node` recientes.
+- CI con typecheck en Linux, Windows y macOS, tests en Linux y auditoría de dependencias.
+- CodeQL, dependency review y Dependabot para el repositorio público.
+- Documentación de arquitectura, comandos, eventos, seguridad, privacidad, soporte y publicación.
+- Referencia canónica de variables de entorno por niveles, con las funcionalidades clave destacadas.
+- Guía de diagnóstico y soporte para activar logs e informes, revisarlos y adjuntarlos sin secretos.
+- Guías de extensión sin duplicados para comandos de Telegram, eventos y catálogo de comandos.
+- Tests de deriva documental y de enlaces relativos.
+- Empaquetado con `VERSION`, licencia, avisos de terceros y README del plugin.

@@ -1,0 +1,33 @@
+# Dependencias y artefactos de desarrollo
+node_modules/
+*.tsbuildinfo
+dist/
+coverage/
+
+# Informes de permisos para desarrollo (no versionar)
+reports/
+
+# Credenciales y configuración local
+.env
+.env.*
+!.env.example
+telegram.env
+service.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.local.md
+AGENTS.local.md
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.npm/
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+*.swp

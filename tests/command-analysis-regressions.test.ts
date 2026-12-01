@@ -1,0 +1,151 @@
+/*
+ * Regresiones de comandos reales de test/build.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { analyze, type Capability } from "../plugins/telegram-bridge-guardian/command-analysis/index.ts";
+
+function workspace(): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "guardian-analysis-"));
+  fs.mkdirSync(path.join(root, "node_modules", ".bin"), { recursive: true });
+  fs.writeFileSync(path.join(root, "node_modules", ".bin", "tsc"), "", "utf8");
+  fs.writeFileSync(
+    path.join(root, "tsconfig.test.json"),
+    JSON.stringify({ compilerOptions: { noEmit: true }, include: ["tests/**/*.ts"] }),
+    "utf8",
+  );
+  return root;
+}
+
+function analyzeCommand(
+  command: string,
+  options: {
+    root?: string;
+    projectScripts?: Record<string, string>;
+    projectScriptsKnown?: boolean;
+  } = {},
+) {
+  const root = options.root || workspace();
+  const result = analyze({
+    action: "bash",
+    command,
+    resources: [],
+    workspaceRoot: root,
+    safeRoots: [root],
+    projectScripts: options.projectScripts,
+    projectScriptsKnown: options.projectScriptsKnown,
+    cwd: root,
+  });
+  return { result, capabilities: result.capabilities as Capability[] };
+}
+
+test("export PATH con $PATH no genera unknown", () => {
+  const { capabilities } = analyzeCommand(
+    'export PATH="/home/usuario/.local/node/bin:$PATH"; npm test',
+    { projectScripts: { test: "node --test tests/x.test.ts" }, projectScriptsKnown: true },
+  );
+  assert.ok(capabilities.includes("tests"));
+  assert.ok(!capabilities.includes("unknown"));
+  assert.ok(!capabilities.includes("env.write"));
+});
+
+test("echo con $? no genera unknown", () => {
+  const { capabilities } = analyzeCommand('echo "check:$?"');
+  assert.ok(capabilities.includes("fs.read"));
+  assert.ok(!capabilities.includes("unknown"));
+});
+
+test("node - desde heredoc analiza las escrituras del cuerpo", () => {
+  const root = workspace();
+  const inside = analyzeCommand(
+    `node - <<'NODE'\nconst fs=require('fs'); const f='tests/x.test.ts'; fs.writeFileSync(f,'ok');\nNODE`,
+    { root },
+  );
+  assert.ok(inside.capabilities.includes("fs.write"));
+  assert.ok(inside.capabilities.includes("proc.exec"));
+  assert.ok(!inside.capabilities.includes("unknown"));
+
+  const outside = analyzeCommand(
+    `node - <<'NODE'\nrequire('fs').writeFileSync('/etc/passwd','x')\nNODE`,
+    { root },
+  );
+  assert.ok(outside.capabilities.includes("outside.workspace"));
+  assert.equal(outside.result.verdict, "deny");
+});
+
+test("node --test y --loader no se confunden con código inline", () => {
+  const { capabilities, result } = analyzeCommand(
+    "node --experimental-strip-types --loader ./tests/ts-resolver.mjs --test tests/x.test.ts",
+  );
+  assert.ok(capabilities.includes("tests"));
+  assert.ok(capabilities.includes("fs.read"));
+  assert.ok(capabilities.includes("runtime") || capabilities.includes("proc.exec"));
+  assert.ok(!capabilities.includes("unknown"));
+  assert.notEqual(result.risk, "alto");
+});
+
+test("npm run resuelve el script real de package.json", () => {
+  const { capabilities, result } = analyzeCommand("npm run check:tests", {
+    projectScripts: { "check:tests": "tsc -p tsconfig.test.json" },
+    projectScriptsKnown: true,
+  });
+  assert.ok(capabilities.includes("tests"));
+  assert.ok(!capabilities.includes("unknown"));
+  assert.ok(!capabilities.includes("fs.write"));
+  assert.match(result.recommendation.reason, /TypeScript|tsc/i);
+});
+
+test("un script test malicioso se analiza por su cuerpo", () => {
+  const { result } = analyzeCommand("npm run test", {
+    projectScripts: { test: "rm -rf /" },
+    projectScriptsKnown: true,
+  });
+  assert.equal(result.verdict, "deny");
+});
+
+test("un script no declarado no se adivina por el nombre", () => {
+  const { capabilities } = analyzeCommand("npm run test", {
+    projectScripts: {},
+    projectScriptsKnown: true,
+  });
+  assert.ok(capabilities.includes("unknown"));
+});
+
+test("npx usa el binario local y no marca instalación", () => {
+  const local = analyzeCommand("npx tsc --noEmit");
+  assert.ok(local.capabilities.includes("tests"));
+  assert.ok(!local.capabilities.includes("pkg.install"));
+  assert.ok(!local.capabilities.includes("unknown"));
+
+  const remote = analyzeCommand("npx paquete-remoto");
+  assert.ok(remote.capabilities.includes("pkg.install"));
+});
+
+test("2>&1 no se interpreta como una ruta", () => {
+  const { result } = analyzeCommand("npx tsc --noEmit 2>&1 | head -20");
+  assert.ok(!result.findings.some((finding) => finding.target === "2"));
+});
+
+test("basename, tr y paste no generan unknown", () => {
+  const basename = analyzeCommand('basename "$archivo"');
+  assert.ok(!basename.capabilities.includes("unknown"));
+
+  const tr = analyzeCommand("tr '\\n' ',' < salida.txt");
+  assert.ok(!tr.capabilities.includes("unknown"));
+
+  const paste = analyzeCommand("paste -sd+ resultados.txt");
+  assert.ok(!paste.capabilities.includes("unknown"));
+});
+
+test("npm --version y --help no se clasifican como instalación", () => {
+  for (const command of ["npm --version", "npm -v", "npm --help"]) {
+    const { capabilities } = analyzeCommand(command);
+    assert.ok(!capabilities.includes("pkg.install"), command);
+    assert.ok(capabilities.includes("fs.read"), command);
+  }
+  assert.ok(analyzeCommand("npm install").capabilities.includes("pkg.install"));
+});

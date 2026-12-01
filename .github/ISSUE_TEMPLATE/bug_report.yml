@@ -1,0 +1,63 @@
+name: Bug
+description: Informar de un comportamiento incorrecto
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No incluyas tokens, IDs de chat ni contenido de sesiones. Para vulnerabilidades usa el canal privado de SECURITY.md.
+
+        Para adjuntar información útil, activa `GUARDIAN_LOG_DIR` y `GUARDIAN_PERMISSION_REPORT_DIR` en
+        directorios separados, sube `GUARDIAN_LOG_LEVEL` a `warn` o `debug` durante la reproducción y adjunta
+        los ficheros redactados. Revisa antes rutas, títulos y secretos. Guía completa: docs/diagnostics.md.
+  - type: input
+    id: version
+    attributes:
+      label: Versión del plugin y de OpenCode
+      placeholder: "Plugin 1.0.0 / OpenCode 2.4.3"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      description: Sistema operativo, WSL, shell y si usas grupo o chat privado.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamiento actual
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, informe de permisos o capturas
+      description: Adjunta los .log y el .json redactados. Sanea rutas, nombres de sesión, IDs y secretos.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmaciones
+      options:
+        - label: He comprobado que no es una vulnerabilidad de seguridad.
+          required: true
+        - label: No he incluido credenciales ni datos personales.
+          required: true
+        - label: He revisado los logs e informes y no contienen secretos ni rutas personales.
+          required: true
