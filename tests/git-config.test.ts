@@ -9,11 +9,15 @@ import { analyze } from "../plugins/telegram-bridge-guardian/command-analysis/in
 const WORKSPACE = "/tmp/opencode/guardian-workspace";
 
 function caps(command: string) {
+  // El catálogo es independiente del shell. Fijar POSIX evita que un runner
+  // Linux con PowerShell instalado cambie el dialecto por variables de entorno.
   return analyze({
     action: "bash",
     command,
     resources: [],
     workspaceRoot: WORKSPACE,
+    platform: "linux",
+    dialect: "posix",
   }).capabilities;
 }
 

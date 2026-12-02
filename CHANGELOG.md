@@ -62,6 +62,9 @@ copiando `plugins/telegram-bridge-guardian/` en el directorio de plugins de Open
 - La auditoría de CI separa runtime (bloqueante), críticos de desarrollo (bloqueante) y altos de desarrollo
   (informativo, visible en el log y en Dependabot).
 - La publicación de un tag `v*` valida la versión y publica la release con el `.tar.gz` y `SHA256SUMS`.
+- README con badges de CI, release, licencia, seguridad, compatibilidad y desarrollo asistido por IA.
+- `Security and tests` y `CodeQL` no se duplican en ramas con PR: `push` solo en `master` y `pull_request` para PR.
+- El test de `git config` fija POSIX para no depender de variables de PowerShell del runner.
 - El `User-Agent` de OpenCode Go se deriva de la versión efectiva del plugin.
 - El fallback de texto plano usa `htmlToPlainText`, documentado como conversión y no como saneador HTML.
 - Los tests de expresiones regulares no incluyen patrones catastróficos que CodeQL confunda con código de

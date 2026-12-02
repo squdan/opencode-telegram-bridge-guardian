@@ -1,5 +1,12 @@
 # OpenCode Telegram Bridge Guardian
 
+[![CI](https://github.com/squdan/opencode-telegram-bridge-guardian/actions/workflows/security.yml/badge.svg?branch=master)](https://github.com/squdan/opencode-telegram-bridge-guardian/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/squdan/opencode-telegram-bridge-guardian?label=release&color=blue)](https://github.com/squdan/opencode-telegram-bridge-guardian/releases/latest)
+[![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](LICENSE)
+[![Security policy](https://img.shields.io/badge/security-policy-blue.svg)](SECURITY.md)
+[![OpenCode](https://img.shields.io/badge/OpenCode-2.3.0%2B-blue)](docs/compatibility.md)
+[![AI-assisted](https://img.shields.io/badge/AI--assisted-OpenCode%20%2B%20DeepSeek-blueviolet.svg)](#uso-de-ia)
+
 Plugin servidor de OpenCode V2 que mantiene una sesión de OpenCode supervisable y controlable desde Telegram,
 sin convertir el chat en un flujo de mensajes que hay que leer a mano.
 
@@ -9,6 +16,15 @@ sin convertir el chat en un flujo de mensajes que hay que leer a mano.
 - **Licencia:** GPL-3.0-or-later. Ver [LICENSE](LICENSE) y [NOTICE](NOTICE).
 - **Soporte:** mantenimiento por disponibilidad, sin SLA. Ver [SUPPORT.md](SUPPORT.md),
   [SECURITY.md](SECURITY.md) y [docs/diagnostics.md](docs/diagnostics.md).
+
+## Estado
+
+- Versión `1.0.0`; el tag y la release se generan desde `master`.
+- CI con typecheck en Linux, Windows y macOS Intel, tests en Linux y auditoría de dependencias.
+- CodeQL, dependency review y Dependabot activos.
+- Licencia GPL-3.0-or-later.
+- Desarrollo asistido por IA y validado con la suite antes de cada release.
+- Mantenimiento por disponibilidad, sin SLA. Ver [SUPPORT.md](SUPPORT.md).
 
 ## 1. El problema
 
@@ -651,6 +667,14 @@ Los tests cubren i18n, presentación, permisos, auditoría, redacción, análisi
 cliente de Telegram y flujos de eventos. La documentación técnica está en [docs/](docs/); empieza por
 [docs/index.md](docs/index.md). Las guías de [tests](docs/testing.md) y
 [traducciones](docs/i18n.md) explican cómo añadir cobertura y textos sin romper los contratos.
+
+## Uso de IA
+
+El proyecto se desarrolla con asistencia de **OpenCode** y modelos como **DeepSeek** para redactar y revisar
+código, documentación y pruebas. Todo cambio se valida con `npm run check`, `npm run check:tests`, `npm test`,
+las auditorías de dependencias y `npm run package`. Las reglas de trabajo están en [AGENTS.md](AGENTS.md).
+
+No se publican conversaciones ni datos de sesiones; la asistencia se limita al desarrollo y la revisión.
 
 ## 18. Licencia, comunidad y referencias
 
