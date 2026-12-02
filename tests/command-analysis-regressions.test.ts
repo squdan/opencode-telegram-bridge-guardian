@@ -149,3 +149,29 @@ test("npm --version y --help no se clasifican como instalación", () => {
   }
   assert.ok(analyzeCommand("npm install").capabilities.includes("pkg.install"));
 });
+
+test("gh --version y --help son lectura sin red ni unknown", () => {
+  for (const command of ["gh --version", "gh -v", "gh --help", "gh -h"]) {
+    const { capabilities } = analyzeCommand(command);
+    assert.ok(capabilities.includes("fs.read"), command);
+    assert.ok(!capabilities.includes("net.outbound"), command);
+    assert.ok(!capabilities.includes("unknown"), command);
+  }
+
+  const detected = analyzeCommand("command -v gh && gh --version | head -1");
+  assert.ok(detected.capabilities.includes("fs.read"));
+  assert.ok(!detected.capabilities.includes("net.outbound"));
+  assert.ok(!detected.capabilities.includes("unknown"));
+});
+
+test("gh conserva red en operaciones reales", () => {
+  const list = analyzeCommand("gh pr list");
+  assert.ok(list.capabilities.includes("net.outbound"));
+  assert.ok(list.capabilities.includes("fs.read"));
+  assert.ok(!list.capabilities.includes("unknown"));
+
+  const merge = analyzeCommand("gh pr merge 1");
+  assert.ok(merge.capabilities.includes("net.outbound"));
+  assert.ok(merge.capabilities.includes("git.write"));
+  assert.ok(!merge.capabilities.includes("unknown"));
+});

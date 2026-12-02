@@ -30,9 +30,13 @@ export TELEGRAM_CHAT_ID='ID_NUMERICO_DEL_CHAT'
 export TELEGRAM_ALLOWED_USER_IDS='ID_NUMERICO_DE_TU_USUARIO'
 ```
 
-El repositorio incluye `telegram.env.example` con el resto de opciones. La referencia completa de variables
-está en `docs/environment.md`; para recoger logs e informes y adjuntarlos a un issue, consulta
-`docs/diagnostics.md`. La documentación completa está en el `README.md` y en `docs/` del repositorio.
+`telegram.env.example` y la carpeta `docs/` están en la raíz del repositorio, no dentro de esta carpeta de
+plugin. La referencia de variables está en
+<https://github.com/squdan/opencode-telegram-bridge-guardian/blob/master/docs/environment.md> y el
+procedimiento de diagnóstico en
+<https://github.com/squdan/opencode-telegram-bridge-guardian/blob/master/docs/diagnostics.md>. La copia manual
+solo incluye el código y este README; si redistribuyes, añade también `LICENSE`, `NOTICE` y
+`THIRD-PARTY-NOTICES.md`.
 
 ## Licencia
 

@@ -41,9 +41,14 @@ export function quote(value: unknown): string {
   return `<blockquote>${escapeHtml(value)}</blockquote>`;
 }
 
-/** Vista previa de una sola línea, conservando cabeza y cola de comandos. */
-/** Elimina etiquetas HTML para el fallback en texto plano. */
-export function stripHtml(value: string): string {
+/**
+ * Convierte el HTML de las tarjetas en texto plano para el fallback de Telegram.
+ *
+ * No es un saneador de HTML: el resultado se envía sin `parse_mode` y nunca se
+ * inserta en HTML. Para construir HTML usa `escapeHtml`. La decodificación de
+ * entidades es intencional para mostrar el texto original en el fallback.
+ */
+export function htmlToPlainText(value: string): string {
   return value
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(?:p|div|blockquote|pre|code)>/gi, "\n")

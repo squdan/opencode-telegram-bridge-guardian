@@ -668,7 +668,7 @@ class Analyzer {
       const entries = assignment.value.split((scope.paths || this.paths).pathListSeparator);
       let sawEntry = false;
       for (const raw of entries) {
-        let entry = stripQuotes(stripPathExpansion(raw.trim()));
+        let entry = stripPathExpansion(stripQuotes(raw.trim()));
         if (!entry) continue;
         if (entry === "$PATH" || entry === "${PATH}" || entry.toLowerCase() === "%path%") continue;
         sawEntry = true;

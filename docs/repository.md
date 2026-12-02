@@ -16,6 +16,7 @@ describe funcionalidad del plugin; para eso están el [README](../README.md) y e
 | Elemento | Dónde |
 |---|---|
 | CI, typecheck, tests y auditoría | `.github/workflows/security.yml` |
+| Release automática al publicar un tag | `.github/workflows/release.yml` |
 | CodeQL | `.github/workflows/codeql.yml` |
 | Dependency review | `.github/workflows/dependency-review.yml` |
 | Dependabot | `.github/dependabot.yml` |
@@ -104,21 +105,35 @@ Antes del primer push, revisa que no aparezcan rutas personales, nombres de máq
 - CodeQL analiza JavaScript/TypeScript.
 - Dependency review revisa los cambios de dependencias en cada PR.
 - Dependabot agrupa actualizaciones semanales de npm y GitHub Actions.
+- La auditoría de CI separa runtime (bloqueante), críticos de desarrollo (bloqueante) y altos de desarrollo
+  (informativo). Los avisos altos de tooling que no se distribuye no impiden fusionar el PR.
 
 ## 8. Release 1.0.0
 
 1. Confirma que `package.json`, `plugins/telegram-bridge-guardian/VERSION` y `CHANGELOG.md` indican `1.0.0`.
-2. Ejecuta `npm ci`, `npm run check`, `npm run check:tests`, `npm test`, `npm audit` y `npm run package`.
-3. Comprueba que `dist/telegram-bridge-guardian/` contiene `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md`,
-   `README.md` y `VERSION`.
-4. Crea el tag `v1.0.0` y publícalo.
-5. Crea la release con el tar.gz generado y las notas del changelog.
-6. Verifica que el CI del tag está en verde.
+2. Fusiona el PR en `master` con el CI en verde.
+3. Crea y sube el tag anotado `v1.0.0` desde `master`.
+4. El workflow `Release` valida que el tag coincide con la versión, ejecuta typecheck, tests, auditorías y
+   `npm run package`, genera `SHA256SUMS` y publica la release con el `.tar.gz` y el checksum.
+5. Verifica la release publicada y que el CI del tag está en verde.
+
+Si el workflow falla, se puede publicar manualmente:
+
+```bash
+npm ci
+npm run check
+npm run check:tests
+npm test
+npm run package
+gh release create v1.0.0 dist/telegram-bridge-guardian-1.0.0.tar.gz \
+  --title "v1.0.0" --generate-notes
+```
 
 ## 9. Checklist antes del primer push
 
 - [ ] `npm ci`, typecheck, tests y auditoría pasan.
-- [ ] `npm audit` no reporta vulnerabilidades altas ni críticas.
+- [ ] `npm audit --omit=dev --audit-level=high` y `npm audit --audit-level=critical` no reportan
+      vulnerabilidades. Los avisos altos de desarrollo se revisan aparte y no bloquean el PR.
 - [ ] No hay rutas personales ni nombres de máquina en el código, tests o documentación.
 - [ ] No hay secretos, tokens ni IDs de chat en el árbol ni en el historial nuevo.
 - [ ] `git ls-files` no incluye `node_modules/`, `dist/`, `reports/`, logs, `service.json` ni credenciales.

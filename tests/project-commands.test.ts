@@ -40,6 +40,15 @@ test("PATH + npm test resuelve el script real y no deja unknown", () => {
   assert.ok(!result.capabilities.includes("unknown"), result.capabilities.join(","));
 });
 
+test("PATH entrecomillado y encadenado no deja unknown", () => {
+  const result = run(
+    'PATH="/home/usuario/node/bin:$PATH" npm run check && PATH="/home/usuario/node/bin:$PATH" npm run check:tests',
+  );
+  assert.ok(result.capabilities.includes("tests"), result.capabilities.join(","));
+  assert.ok(result.capabilities.includes("env.path"), result.capabilities.join(","));
+  assert.ok(!result.capabilities.includes("unknown"), result.capabilities.join(","));
+});
+
 test("node --test con patrón glob se clasifica como tests y lectura", () => {
   const result = run(
     "PATH=/home/usuario/node/bin:$PATH node --experimental-strip-types --loader ./tests/ts-resolver.mjs --test tests/**/*.test.ts",

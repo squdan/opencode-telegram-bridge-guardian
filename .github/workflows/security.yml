@@ -2,6 +2,8 @@ name: Security and tests
 
 on:
   push:
+    branches:
+      - master
   pull_request:
   schedule:
     - cron: "0 3 * * 1"
@@ -18,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -79,5 +81,14 @@ jobs:
           test -f dist/telegram-bridge-guardian/THIRD-PARTY-NOTICES.md
           test -f dist/telegram-bridge-guardian/README.md
 
-      - name: Dependency audit (high and critical)
+      - name: Dependency audit (runtime, blocking)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Dependency audit (development, critical, blocking)
+        run: npm audit --audit-level=critical
+
+      - name: Dependency audit (development, high, advisory)
+        # tar <=8.0.1 es dev-only vía @opencode/plugin.
+        # Revisar cuando pacote/node-gyp adopten tar 8.
+        continue-on-error: true
         run: npm audit --audit-level=high

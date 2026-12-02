@@ -100,8 +100,8 @@ con un extractor de rutas y operaciones. Las cadenas y comentarios se enmascaran
 código: un literal `"rm -rf /"` no se deniega, pero `execSync("rm -rf /")` u `os.system("rm -rf /")` sí se
 analizan como shell y se deniegan. `npm run <script>` resuelve el cuerpo real de `package.json` (incluidos
 `pre`/`post`) y `npx` prefiere `node_modules/.bin` antes de asumir una descarga. `basename`, `dirname`, `tr` y
-`paste` están catalogados como lectura de texto; `npm --version`/`--help` consulta metadatos y no se clasifica
-como `pkg.install`.
+`paste` están catalogados como lectura de texto; `npm --version`/`--help` y `gh --version`/`--help` consultan
+metadatos y no se clasifican como instalación ni acceso de red.
 
 El resultado incluye `selection` con la plataforma, el dialecto elegido, las puntuaciones de `support`, las
 alternativas y la cobertura del parser. El informe de permisos guarda ese bloque redactado para poder auditar por

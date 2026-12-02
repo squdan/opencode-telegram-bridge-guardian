@@ -242,18 +242,31 @@ const ghSpec: CommandSpec = {
   id: "gh",
   summary: "CLI de GitHub",
   aliases: ["glab"],
-  baseCapabilities: ["net.outbound"],
   handler: (ctx) => {
+    if (
+      ctx.args.length === 1 &&
+      ["--version", "-v", "--help", "-h"].includes(ctx.args[0]?.text ?? "")
+    ) {
+      ctx.add("fs.read", "bajo", `consulta versión o ayuda de ${ctx.base}`);
+      return;
+    }
     const words = nonOptionWords(ctx.args);
     const verbs = words.map((word) => word.text.toLowerCase());
     if (verbs.some((verb) => ["list", "view", "status", "checks", "diff", "logs"].includes(verb))) {
+      ctx.add("net.outbound", "medio", `consulta GitHub (${ctx.base})`);
       ctx.add("fs.read", "bajo", "consulta GitHub");
       return;
     }
-    if (verbs.some((verb) => ["merge", "close", "delete", "create", "push", "edit", "comment", "release"].includes(verb))) {
+    if (
+      verbs.some((verb) =>
+        ["merge", "close", "delete", "create", "push", "edit", "comment", "release"].includes(verb),
+      )
+    ) {
+      ctx.add("net.outbound", "medio", `modifica GitHub (${ctx.base})`);
       ctx.add("git.write", "alto", "modifica recursos en GitHub");
       return;
     }
+    ctx.add("net.outbound", "medio", `acceso a GitHub (${ctx.base})`);
     ctx.add("unknown", "medio", `operación de ${ctx.base} no analizada`);
   },
 };

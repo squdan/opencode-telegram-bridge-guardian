@@ -13,7 +13,7 @@ import { firstNumber, firstString } from "../../shared/text";
 import { isValidChatId, isValidTelegramToken } from "../validation";
 import { sleep } from "../../shared/time";
 import { splitTelegramText } from "../text";
-import { stripHtml } from "../presentation/render";
+import { htmlToPlainText } from "../presentation/render";
 import { t } from "../../shared/i18n/index";
 import type { PluginServices } from "../../kernel/plugin-services";
 import type {
@@ -267,7 +267,7 @@ export function createTelegramClient(services: PluginServices) {
         // Dividir HTML por longitud puede romper etiquetas. Los detalles largos
         // se envían en texto plano; las tarjetas compactas no llegan aquí.
         parseMode = undefined;
-        body = stripHtml(body);
+        body = htmlToPlainText(body);
       }
       const chunks =
         parseMode && body.length > CONFIG.TELEGRAM_SAFE_MSG_LIMIT
@@ -306,7 +306,7 @@ export function createTelegramClient(services: PluginServices) {
                 "sendMessage",
                 {
                   chat_id: TELEGRAM_CHAT_ID,
-                  text: prefix + stripHtml(part ?? ""),
+                  text: prefix + htmlToPlainText(part ?? ""),
                   ...(index === chunks.length - 1 && replyMarkup
                     ? { reply_markup: replyMarkup }
                     : {}),
@@ -354,7 +354,7 @@ export function createTelegramClient(services: PluginServices) {
       let body = cleaned;
       if (parseMode === "HTML" && body.length > CONFIG.TELEGRAM_SAFE_MSG_LIMIT) {
         parseMode = undefined;
-        body = stripHtml(body);
+        body = htmlToPlainText(body);
       }
       const payload: Record<string, unknown> = {
         chat_id: TELEGRAM_CHAT_ID,
@@ -378,7 +378,7 @@ export function createTelegramClient(services: PluginServices) {
               "editMessageText",
               {
                 ...payload,
-                text: stripHtml(body),
+                text: htmlToPlainText(body),
                 parse_mode: undefined,
               },
               2,
