@@ -232,6 +232,98 @@ function inspectTag(ctx: Parameters<NonNullable<CommandSpec["handler"]>>[0], res
   ctx.add("git.read", "bajo", "consulta Git de solo lectura (git tag)");
 }
 
+const CONFIG_READ_FLAGS = new Set([
+  "--get",
+  "--get-all",
+  "--get-regexp",
+  "--get-urlmatch",
+  "--get-color",
+  "--get-colorbool",
+  "--list",
+  "-l",
+  "--help",
+  "-h",
+]);
+
+const CONFIG_WRITE_FLAGS = new Set([
+  "--add",
+  "--replace-all",
+  "--unset",
+  "--unset-all",
+  "--rename-section",
+  "--remove-section",
+  "--set",
+  "--edit",
+  "-e",
+]);
+
+const CONFIG_SENSITIVE_KEY =
+  /(?:^|[._-])(?:credential|token|secret|password|passwd|auth|url|proxy|sshcommand|askpass)(?:$|[._-])/i;
+
+function configArguments(args: Word[]): { flags: Set<string>; values: Word[] } {
+  const flags = new Set<string>();
+  const values: Word[] = [];
+  for (let index = 0; index < args.length; index += 1) {
+    const word = args[index];
+    if (!word) continue;
+    const text = word.text;
+    if (text === "--") {
+      values.push(...args.slice(index + 1));
+      break;
+    }
+    if (!text.startsWith("-")) {
+      values.push(word);
+      continue;
+    }
+    const flag = text.split("=", 1)[0] ?? text;
+    flags.add(flag);
+    if (
+      (flag === "--file" || flag === "-f" || flag === "--blob") &&
+      !text.includes("=") &&
+      args[index + 1]
+    ) {
+      index += 1;
+    }
+  }
+  return { flags, values };
+}
+
+function inspectConfig(
+  ctx: Parameters<NonNullable<CommandSpec["handler"]>>[0],
+  rest: Word[],
+): void {
+  const { flags, values } = configArguments(rest);
+  const hasRead = [...CONFIG_READ_FLAGS].some((flag) => flags.has(flag));
+  const hasWrite = [...CONFIG_WRITE_FLAGS].some((flag) => flags.has(flag));
+
+  // `git config clave valor` escribe; `git config clave` consulta.
+  if (hasWrite || (!hasRead && values.length >= 2)) {
+    ctx.add("system.config", "medio", "modifica la configuración de Git");
+    return;
+  }
+
+  if (!hasRead && values.length !== 1) {
+    ctx.add("unknown", "medio", "operación de git config no analizada");
+    return;
+  }
+
+  ctx.add("git.read", "bajo", "consulta la configuración de Git");
+
+  if (flags.has("--list") || flags.has("-l")) {
+    ctx.add(
+      "secrets.read",
+      "crítico",
+      "la lista completa de configuración puede incluir credenciales",
+    );
+    return;
+  }
+
+  const key = values[0]?.text ?? "";
+  if (key && CONFIG_SENSITIVE_KEY.test(key)) {
+    ctx.add("secrets.read", "crítico", `consulta una clave de configuración sensible (${key})`);
+  }
+}
+
 export const gitSpec: CommandSpec = {
   id: "git",
   summary: "Control de versiones Git",
@@ -292,7 +384,7 @@ export const gitSpec: CommandSpec = {
     }
 
     if (name === "config") {
-      ctx.add("system.config", "medio", "modifica la configuración de Git");
+      inspectConfig(ctx, rest);
       return;
     }
 

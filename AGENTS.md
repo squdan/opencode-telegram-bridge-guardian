@@ -532,6 +532,8 @@ Incluir un bloque `## Commit recomendado` con un mensaje listo para copiar:
 <tests y verificación>
 <versión anterior → nueva versión y motivo, si aplica>
 <compatibilidad, configuración o notas relevantes>
+
+Signed-off-by: <Nombre> <correo>
 ```
 
 - Resumir mejoras, fixes y cualquier información relevante.
@@ -539,6 +541,13 @@ Incluir un bloque `## Commit recomendado` con un mensaje listo para copiar:
 - Usar `fix:` para correcciones, `docs:` para documentación, `feat:` para funcionalidad compatible y `feat!:` o
   `BREAKING CHANGE:` cuando haya incompatibilidad.
 - Si se incrementa la versión, indicarlo en el cuerpo del commit.
+- Incluir siempre el trailer `Signed-off-by: <Nombre> <correo>` al final del mensaje. Es el DCO, no una firma
+  criptográfica.
+- Obtener la identidad de `git config user.name` y `git config user.email`. Si no están configurados, usar el
+  autor del último commit (`git log -1 --format='%an <%ae>'`). No inventar nombres ni correos.
+- Si no se puede resolver la identidad, usar `Signed-off-by: <pendiente: configurar user.name y user.email>` y
+  avisarlo en el resultado.
+- Si el usuario va a ejecutar `git commit -s`, el trailer ya se añade automáticamente; evitar duplicarlo.
 
 ### 11.2 Versión y compatibilidad
 
@@ -584,6 +593,7 @@ crudos.
 - [ ] He clasificado cada error de log y corregido los del proyecto con test.
 - [ ] He incluido una alerta si se aceptó un permiso sensible o peligroso.
 - [ ] He incluido el bloque `## Commit recomendado`.
+- [ ] El commit recomendado incluye el trailer `Signed-off-by`.
 - [ ] He comprobado si el historial de Git está limpio antes de decidir la versión.
 - [ ] Si el historial no está limpio, no he incrementado la versión y lo he indicado.
 - [ ] Si el historial está limpio, he aplicado major, minor o patch según corresponda.
