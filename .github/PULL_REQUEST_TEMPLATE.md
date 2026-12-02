@@ -12,7 +12,9 @@
 - [ ] `npm run check`
 - [ ] `npm run check:tests`
 - [ ] `npm test`
-- [ ] `npm audit`
+- [ ] `npm audit --omit=dev --audit-level=high`
+- [ ] `npm audit --audit-level=critical`
+- [ ] `npm audit --audit-level=high` (informativo)
 - [ ] Test de regresión añadido o actualizado
 - [ ] Prueba manual en OpenCode 2.3.0+ (validado con 2.4.3)
 

@@ -639,7 +639,9 @@ npm run check:contracts # TypeScript de contracts/ con exactOptionalPropertyType
 npm run check:tests # TypeScript de los tests
 npm test            # tests con Node test runner
 npm run package     # copia a dist/ y genera un tar.gz con licencia y avisos
-npm audit           # auditoría de dependencias
+npm audit --omit=dev --audit-level=high   # auditoría de runtime, bloqueante
+npm audit --audit-level=critical          # críticos de desarrollo, bloqueante
+npm audit --audit-level=high              # altos de desarrollo, informativo
 ```
 
 Las reglas operativas para agentes, el presupuesto de permisos y el flujo de análisis de informes de

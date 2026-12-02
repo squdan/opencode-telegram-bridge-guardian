@@ -27,12 +27,18 @@ npm ci
 npm run check
 npm run check:tests
 npm test
-npm audit
+npm audit --omit=dev --audit-level=high
+npm audit --audit-level=critical
+npm audit --audit-level=high
 npm run package
 ```
 
 `npm run check` valida el plugin y los contratos. `npm run check:tests` valida también los tests. `npm test`
 ejecuta la suite con el runner de Node. `npm run package` genera `dist/` y el tar.gz de distribución.
+
+La primera auditoría cubre las dependencias de runtime y bloquea. La segunda bloquea vulnerabilidades
+críticas de desarrollo. La tercera es informativa: muestra los avisos altos de tooling de desarrollo, que no
+se distribuyen con el plugin, sin impedir el PR.
 
 ## Estilo y arquitectura
 

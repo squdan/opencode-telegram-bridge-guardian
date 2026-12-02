@@ -104,11 +104,14 @@ Antes del primer push, revisa que no aparezcan rutas personales, nombres de máq
 - CodeQL analiza JavaScript/TypeScript.
 - Dependency review revisa los cambios de dependencias en cada PR.
 - Dependabot agrupa actualizaciones semanales de npm y GitHub Actions.
+- La auditoría de CI separa runtime (bloqueante), críticos de desarrollo (bloqueante) y altos de desarrollo
+  (informativo). Los avisos altos de tooling que no se distribuye no impiden fusionar el PR.
 
 ## 8. Release 1.0.0
 
 1. Confirma que `package.json`, `plugins/telegram-bridge-guardian/VERSION` y `CHANGELOG.md` indican `1.0.0`.
-2. Ejecuta `npm ci`, `npm run check`, `npm run check:tests`, `npm test`, `npm audit` y `npm run package`.
+2. Ejecuta `npm ci`, `npm run check`, `npm run check:tests`, `npm test`,
+   `npm audit --omit=dev --audit-level=high`, `npm audit --audit-level=critical` y `npm run package`.
 3. Comprueba que `dist/telegram-bridge-guardian/` contiene `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md`,
    `README.md` y `VERSION`.
 4. Crea el tag `v1.0.0` y publícalo.
@@ -118,7 +121,8 @@ Antes del primer push, revisa que no aparezcan rutas personales, nombres de máq
 ## 9. Checklist antes del primer push
 
 - [ ] `npm ci`, typecheck, tests y auditoría pasan.
-- [ ] `npm audit` no reporta vulnerabilidades altas ni críticas.
+- [ ] `npm audit --omit=dev --audit-level=high` y `npm audit --audit-level=critical` no reportan
+      vulnerabilidades. Los avisos altos de desarrollo se revisan aparte y no bloquean el PR.
 - [ ] No hay rutas personales ni nombres de máquina en el código, tests o documentación.
 - [ ] No hay secretos, tokens ni IDs de chat en el árbol ni en el historial nuevo.
 - [ ] `git ls-files` no incluye `node_modules/`, `dist/`, `reports/`, logs, `service.json` ni credenciales.
