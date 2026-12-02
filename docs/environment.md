@@ -163,7 +163,7 @@ por Telegram. La autoaprobación sigue desactivada hasta que el operador la acti
 | `OPENCODE_MODELS_URL` | Catálogo de modelos | `https://opencode.ai/inference/go/v1/models` |
 | `OPENCODE_SESSION_ID` | Identificador de sesión del cliente de análisis | aleatorio |
 | `OPENCODE_CLIENT_NAME` | Cabecera `x-opencode-client` | `opencode-telegram-bridge-guardian` |
-| `OPENCODE_USER_AGENT` | `User-Agent` de las peticiones | `opencode-telegram-bridge-guardian/1.0` |
+| `OPENCODE_USER_AGENT` | `User-Agent` de las peticiones | `opencode-telegram-bridge-guardian/<versión del plugin>` |
 | `OPENCODE_ANALYSIS_MAX_TOKENS` | Límite de tokens del análisis manual, razonamiento incluido. `0` = máximo del modelo (0–384000) | `0` |
 | `OPENCODE_ANALYSIS_TEMPERATURE` | Temperatura del análisis manual (0–2) | `0.2` |
 | `OPENCODE_ANALYSIS_TIMEOUT_MS` | Timeout de las llamadas al LLM (5000–600000) | `120000` |

@@ -43,6 +43,9 @@ copiando `plugins/telegram-bridge-guardian/` en el directorio de plugins de Open
 - Contención de rutas, symlinks y rutas sensibles, con aislamiento por workspace y rutas seguras explícitas.
 - `git tag`, `git tag -l`, `git tag --list`, `git tag -n` y `git tag -v` se tratan como lectura. Crear,
   forzar o borrar etiquetas se trata como escritura; el borrado añade `fs.delete`.
+- `gh --version`, `gh --help` y sus alias cortos se tratan como lectura sin red; las operaciones reales
+  conservan `net.outbound`.
+- Un `PATH` entrecomillado con `$PATH` y encadenado con `&&` no genera `unknown`.
 
 ### Compatibilidad
 
@@ -55,7 +58,11 @@ copiando `plugins/telegram-bridge-guardian/` en el directorio de plugins de Open
 
 - TypeScript estricto, tests con `node:test` y contratos de tipos separados.
 - Tipos de Node alineados con el mínimo soportado (22.x) y compatibilidad con `@types/node` recientes.
-- CI con typecheck en Linux, Windows y macOS, tests en Linux y auditoría de dependencias.
+- CI con typecheck en Linux, Windows y macOS (runner Intel), tests en Linux y auditoría de dependencias.
+- El `User-Agent` de OpenCode Go se deriva de la versión efectiva del plugin.
+- El fallback de texto plano usa `htmlToPlainText`, documentado como conversión y no como saneador HTML.
+- Los tests de expresiones regulares no incluyen patrones catastróficos que CodeQL confunda con código de
+  producción.
 - CodeQL, dependency review y Dependabot para el repositorio público.
 - Documentación de arquitectura, comandos, eventos, seguridad, privacidad, soporte y publicación.
 - Referencia canónica de variables de entorno por niveles, con las funcionalidades clave destacadas.

@@ -22,6 +22,7 @@ import { TelegramCommandRegistry } from "../plugins/telegram-bridge-guardian/tel
 import { createOpenCodeEventHandlers } from "../plugins/telegram-bridge-guardian/opencode/events/index.ts";
 import { isClassifiedEvent } from "../plugins/telegram-bridge-guardian/opencode/events/classification.ts";
 import { resolvePluginVersion } from "../plugins/telegram-bridge-guardian/shared/plugin-version.ts";
+import { defaultUserAgent } from "../plugins/telegram-bridge-guardian/integrations/opencode-go/config.ts";
 
 const capabilities = Object.keys(CAPABILITY_DESCRIPTORS) as Capability[];
 
@@ -61,6 +62,11 @@ test("todo comando del manifiesto resuelve y todo handler tiene entrada", () => 
 
 test("la versión del plugin se resuelve desde package.json en el repositorio", () => {
   assert.match(resolvePluginVersion(), /^\d+\.\d+\.\d+/);
+});
+
+test("el User-Agent por defecto usa la versión del plugin", () => {
+  assert.equal(defaultUserAgent("1.0.0"), "opencode-telegram-bridge-guardian/1.0.0");
+  assert.equal(defaultUserAgent(" unknown "), "opencode-telegram-bridge-guardian/1.0");
 });
 
 test("VERSION de la copia manual coincide con package.json", () => {

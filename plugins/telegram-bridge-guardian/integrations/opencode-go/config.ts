@@ -6,6 +6,7 @@
  * valores por defecto seguros.
  */
 import { randomBytes } from "node:crypto";
+import { resolvePluginVersion } from "../../shared/plugin-version";
 
 function envString(name: string, fallback: string): string {
   const value = (process.env[name] || "").trim();
@@ -24,6 +25,13 @@ function envBoolean(name: string, fallback: boolean): boolean {
   const raw = (process.env[name] || "").trim();
   if (!raw) return fallback;
   return /^(1|true|yes|on|sí|si)$/i.test(raw);
+}
+
+/** User-Agent por defecto alineado con la versión efectiva del plugin. */
+export function defaultUserAgent(version: string): string {
+  const normalized = version.trim();
+  const effective = normalized && normalized !== "unknown" ? normalized : "1.0";
+  return `opencode-telegram-bridge-guardian/${effective}`;
 }
 
 // Límite de salida máximo aceptado por el catálogo actual de OpenCode Go.
@@ -67,7 +75,7 @@ export const OPEN_CODE_GO = {
   modelsUrl: envString("OPENCODE_MODELS_URL", "https://opencode.ai/inference/go/v1/models"),
   sessionId: envString("OPENCODE_SESSION_ID", `ses_${randomBytes(24).toString("hex")}`),
   clientName: envString("OPENCODE_CLIENT_NAME", "opencode-telegram-bridge-guardian"),
-  userAgent: envString("OPENCODE_USER_AGENT", "opencode-telegram-bridge-guardian/1.0"),
+  userAgent: envString("OPENCODE_USER_AGENT", defaultUserAgent(resolvePluginVersion())),
   // 0 = máximo de salida del modelo seleccionado (limit.output del catálogo).
   analysisMaxTokens: envTokenBudget("OPENCODE_ANALYSIS_MAX_TOKENS", 0),
   analysisTemperature: envNumber("OPENCODE_ANALYSIS_TEMPERATURE", 0.2, 0, 2),

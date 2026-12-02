@@ -11,7 +11,7 @@ import {
   oneLine,
   riskIcon,
   riskTone,
-  stripHtml,
+  htmlToPlainText,
   truncateMiddle,
 } from "../plugins/telegram-bridge-guardian/telegram/presentation/render.ts";
 import {
@@ -95,7 +95,7 @@ const context = {
 
 test("escapeHtml neutraliza etiquetas y atributos", () => {
   assert.equal(escapeHtml("<b>&</b>"), "&lt;b&gt;&amp;&lt;/b&gt;");
-  assert.equal(stripHtml("<b>hola</b><br>mundo"), "hola\nmundo");
+  assert.equal(htmlToPlainText("<b>hola</b><br>mundo"), "hola\nmundo");
 });
 
 test("truncateMiddle conserva cabeza y cola de un comando", () => {
