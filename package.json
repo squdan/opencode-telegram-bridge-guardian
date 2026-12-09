@@ -51,7 +51,7 @@
     "@npmcli/config": "11.2.1"
   },
   "devDependencies": {
-    "@opencode/plugin": "2.4.3",
+    "@opencode/plugin": "2.4.5",
     "@types/node": "^22.20.7",
     "typescript": "^7.0.2"
   }
