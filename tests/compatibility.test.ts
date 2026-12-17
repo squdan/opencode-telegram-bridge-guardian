@@ -284,7 +284,6 @@ test("las capacidades nuevas no amplían los presets de autoaprobación", () => 
   assert.deepEqual(capabilitiesForCategories(["read"]), ["fs.read"]);
   assert.deepEqual(capabilitiesForCategories(["inspect"]), []);
   assert.deepEqual(capabilitiesForCategories(["config"]), [
-    "git.write",
     "system.config",
     "env.read",
     "env.write",

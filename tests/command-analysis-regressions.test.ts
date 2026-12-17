@@ -77,6 +77,63 @@ test("node - desde heredoc analiza las escrituras del cuerpo", () => {
   assert.equal(outside.result.verdict, "deny");
 });
 
+test("variables locales con mktemp no dejan rutas unknown en comandos de proyecto", () => {
+  const root = "/tmp/opencode/guardian-workspace";
+  const result = analyze({
+    action: "bash",
+    command:
+      'dir=$(mktemp -d /tmp/opencode/verify-XXXXXX); cd "$dir"; tar -cf - . | tar -xf - -C "$dir"; cp package.json "$dir"/',
+    resources: [],
+    workspaceRoot: root,
+    safeRoots: ["/tmp/opencode"],
+    platform: "linux",
+    dialect: "posix",
+  });
+  assert.ok(!result.capabilities.includes("unknown"), result.capabilities.join(","));
+  assert.ok(!result.capabilities.includes("env.write"), result.capabilities.join(","));
+  assert.ok(result.capabilities.includes("fs.write"), result.capabilities.join(","));
+
+  const version = analyze({
+    action: "bash",
+    command: 'VERSION=1.0.0; printf "%s\\n" "$VERSION"',
+    resources: [],
+    workspaceRoot: root,
+    platform: "linux",
+    dialect: "posix",
+  });
+  assert.ok(!version.capabilities.includes("env.write"), version.capabilities.join(","));
+  assert.ok(!version.capabilities.includes("unknown"), version.capabilities.join(","));
+});
+
+test("utilidades de lectura habituales no generan unknown", () => {
+  const root = "/tmp/opencode/guardian-workspace";
+  const commands = [
+    "readlink -f target",
+    "stat -c '%i %n' target",
+    "cal 10 2026",
+    "gh auth status",
+    "npm explain tar",
+    "jq '{a: .a}' package.json",
+    "perl -0pi -e 's/a/b/' README.md",
+  ];
+  for (const command of commands) {
+    const result = analyze({
+      action: "bash",
+      command,
+      resources: [],
+      workspaceRoot: root,
+      platform: "linux",
+      dialect: "posix",
+      projectScripts: {},
+      projectScriptsKnown: true,
+    });
+    assert.ok(
+      !result.capabilities.includes("unknown"),
+      `${command} -> ${result.capabilities.join(",")}`,
+    );
+  }
+});
+
 test("node --test y --loader no se confunden con código inline", () => {
   const { capabilities, result } = analyzeCommand(
     "node --experimental-strip-types --loader ./tests/ts-resolver.mjs --test tests/x.test.ts",

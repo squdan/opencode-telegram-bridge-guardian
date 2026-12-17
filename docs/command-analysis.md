@@ -128,11 +128,27 @@ La guía paso a paso, el ejemplo declarativo y las reglas de `platforms`/`dialec
   no declarado sí (`env.path`, revisión), pero **no** se confunde con `outside.workspace`.
 - `PATH` es una ruta de búsqueda de ejecutables, no un acceso a datos.
 - `cd` mantiene un cwd virtual por secuencia; un cambio dentro de una subshell no escapa.
+- Las asignaciones locales simples y las rutas creadas por `mktemp` se recuerdan durante la secuencia para
+  resolver su contención sin perder el fail-closed cuando el valor no es verificable.
+- Una acción `external_directory` debe resolver sus rutas dentro del workspace o de las rutas seguras; si no
+  hay ruta verificable añade `outside.workspace` y `unknown`.
 - `~`, `..`, symlinks, comodines y rutas dinámicas se degradan a `unknown`/revisión, nunca a `allow`.
 - Las variables de entorno que contienen rutas (`$HOME`, `${HOME}`, `%USERPROFILE%`, `$env:VAR`) se expanden
   antes de comprobar la contención. Solo se expanden valores que parecen rutas y nombres que no parecen
   credenciales; la ruta expandida vuelve a pasar por la comprobación de secretos. Una variable desconocida, una
   lista `PATH` o una sustitución de comandos siguen siendo `unknown`.
+
+## Git y credenciales
+
+- Las lecturas de Git (`status`, `log`, `diff`, `show`, `config` de consulta, listado de ramas, etiquetas,
+  remotos, worktrees, reflog, stash y notas) producen `git.read` y riesgo bajo.
+- Las escrituras de Git producen `git.write`, nunca se autoaprueban y no se convierten en una denegación
+  automática. Las operaciones destructivas conservan su señal crítica y el usuario recibe el aviso.
+- Los metadatos bajo `.git` no son secretos por sí solos. Solo `.git-credentials`, `.git/config` cuando se lee
+  como archivo sensible, las claves sensibles de configuración y las URLs con credenciales embebidas producen
+  `secrets.read`.
+- `git config --list` es una lectura de configuración; no se considera lectura de secretos por el mero hecho
+  de listar las claves.
 
 ## Motivos y códigos
 
@@ -187,6 +203,8 @@ Dialectos registrados:
 - `cmd`: separadores `&`, `&&`, `||`, `|`, variables `%VAR%` y opciones `/`; `for`, `if`, `call`, `start`,
   `^` y `!VAR!` se marcan como no verificables. `robocopy /MIR` y `/PURGE` añaden borrado además de escritura.
 - `nushell`: secuencias y tuberías simples; `def`, `let`, `mut`, `use` y bloques se marcan como no verificables.
+  Una tubería genérica no suma compatibilidad suficiente para empatar con POSIX; solo la sintaxis específica de
+  Nushell (`$env.`, `let`, `mut`, `def`, `use`, `module` o verbos de tubería propios) eleva su puntuación.
 - Un dialecto desconocido o ambiguo añade `unknown` y se revisa. Nunca se convierte en `allow`.
 
 La cobertura se mide sobre las regiones significativas del comando. Si el dialecto elegido no interpreta el
@@ -199,7 +217,9 @@ Añadir un dialecto consiste en implementar `ShellDialect`, registrar la clase y
 
 `npm test` incluye `tests/command-analysis.test.ts`: catálogo válido, reutilización por referencia, comandos
 reales (check/test con PATH), `$()`, subshells, `if/for`, tuberías, heredocs, rutas externas, secretos y una
-prueba de frontera que impide importar adaptadores desde `command-analysis/`. `tests/compatibility.test.ts`
+prueba de frontera que impide importar adaptadores desde `command-analysis/`. `tests/git-operations.test.ts`
+cubre lecturas, escrituras y credenciales de Git; `tests/command-analysis-regressions.test.ts` cubre las
+regresiones de `unknown`, variables locales y utilidades de lectura. `tests/compatibility.test.ts`
 cubre plataformas, dialectos y el límite de los cmdlets de PowerShell; `tests/platform-profile.test.ts` cubre
 sufijos, rutas de usuario y perfiles; `tests/app-jvm.test.ts` cubre Java, Maven, Gradle y SBT; y
 `tests/catalog-coverage.test.ts` impide que una reorganización elimine las aplicaciones habituales y comprueba

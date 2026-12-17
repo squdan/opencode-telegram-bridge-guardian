@@ -45,7 +45,7 @@ export const CAPABILITY_POLICY = {
   "pkg.install": { category: "install", neverAutoApprove: false, llmAuthority: "risk" },
   "pkg.publish": { category: "install", neverAutoApprove: true, llmAuthority: "risk" },
   "git.read": { category: "read", neverAutoApprove: false, llmAuthority: "local", summary: false },
-  "git.write": { category: "config", neverAutoApprove: false, llmAuthority: "risk" },
+  "git.write": { category: "config", neverAutoApprove: true, llmAuthority: "risk" },
   "system.config": { category: "config", neverAutoApprove: false, llmAuthority: "risk" },
   "system.power": { category: "config", neverAutoApprove: true, llmAuthority: "risk" },
   "disk.destroy": { category: "config", neverAutoApprove: true, llmAuthority: "risk" },

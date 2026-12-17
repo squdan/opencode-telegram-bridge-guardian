@@ -225,7 +225,7 @@ function packageHandler(
     return;
   }
 
-  if (["ls", "list", "show", "info", "outdated", "why", "root", "bin"].includes(name)) {
+  if (["ls", "list", "show", "info", "outdated", "why", "explain", "root", "bin"].includes(name)) {
     ctx.add("fs.read", "bajo", `consulta paquetes instalados (${base} ${name})`);
     return;
   }

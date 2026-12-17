@@ -77,7 +77,10 @@ export class NushellDialect implements ShellDialect {
     const normalizedHint = String(hint || "").toLowerCase();
     if (["nu", "nushell"].includes(normalizedHint)) return 1;
     let score = platformFamily(platform) === "unknown" ? 0.05 : 0.15;
-    if (/\$env\.|\b(?:let|mut|def|use|module)\b|(?:^|\s)\|\s/.test(text)) score += 0.4;
+    // Una tubería genérica también existe en POSIX: no debe provocar un empate
+    // artificial con Nushell. Solo se suma cuando aparece sintaxis específica.
+    if (/\$env\.|\b(?:let|mut|def|use|module)\b/.test(text)) score += 0.4;
+    else if (/\|\s*(?:where|select|get|each|into|sort-by|group-by|length|describe|math|uniq-by)\b/i.test(text)) score += 0.45;
     return Math.max(0, Math.min(1, score));
   }
 }

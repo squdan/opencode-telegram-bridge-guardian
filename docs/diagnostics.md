@@ -8,7 +8,7 @@ objetivo es adjuntar datos útiles a un issue sin exponer credenciales, IDs de c
 | Artefacto | Variable | Contenido | Cuándo existe |
 |---|---|---|---|
 | Registro de aplicación | `GUARDIAN_LOG_DIR` | Errores, avisos y eventos internos, redactados | Si está activo y se supera el nivel de `GUARDIAN_LOG_LEVEL` |
-| Informe de permisos | `GUARDIAN_PERMISSION_REPORT_DIR` | Análisis local, LLM, política y resultado de cada solicitud de permiso | Solo si el run tuvo solicitudes de permiso |
+| Informe de permisos | `GUARDIAN_PERMISSION_REPORT_DIR` | Análisis local, LLM, política, resultado de cada solicitud, huella del código y resumen de `unknown` | Solo si el run tuvo solicitudes de permiso |
 
 Un run sin solicitudes de permiso no genera JSON. Un run sin errores de nivel `error` puede no generar ningún
 `.log`; eso no demuestra que no haya habido un problema, solo que no se registró a ese nivel.

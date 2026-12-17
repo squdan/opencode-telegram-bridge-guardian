@@ -66,6 +66,8 @@ type Scope = {
   paths?: PathSemantics;
   /** Plataforma efectiva; permite WSL, Wine y contenedores. */
   platform?: string;
+  /** Variables locales simples conocidas durante la secuencia. */
+  vars?: Map<string, string | null>;
 };
 
 export type AnalysisDependencies = {
@@ -227,10 +229,30 @@ class Analyzer {
       if (!command.trim()) {
         this.add("unknown", "medio", "no se pudo obtener el comando de la solicitud");
       } else {
-        this.analyzeText(command, { cwd: this.cwdStart, depth: 0 });
+        this.analyzeText(command, { cwd: this.cwdStart, depth: 0, vars: new Map() });
+      }
+    } else if (action === "external_directory") {
+      this.add("fs.read", "bajo", "acceso a un directorio autorizado por OpenCode");
+      const unverifiable =
+        resources.length === 0 ||
+        resources.some(
+          (resource) => isDynamicValue(resource) || isWildcardValue(resource) || isSecretPath(resource),
+        );
+      if (unverifiable) {
+        // Una acción external_directory sin ruta resuelta no puede saltarse la
+        // contención mediante la excepción de `unknown`.
+        this.add(
+          "outside.workspace",
+          "alto",
+          "directorio externo sin ruta verificable dentro del workspace y las rutas seguras",
+        );
+        this.add("unknown", "medio", "no se pudo verificar la ruta del directorio externo");
+      }
+      if (command.trim()) {
+        this.analyzeText(command, { cwd: this.cwdStart, depth: 0, vars: new Map() });
       }
     } else if (command.trim()) {
-      this.analyzeText(command, { cwd: this.cwdStart, depth: 0 });
+      this.analyzeText(command, { cwd: this.cwdStart, depth: 0, vars: new Map() });
     } else {
       this.add("unknown", "medio", "acción no analizada");
     }
@@ -566,7 +588,7 @@ class Analyzer {
 
   private analyzeCommand(node: AstNode & { type: "command" }, scope: Scope): { cwd: string } {
     for (const assignment of node.assignments) {
-      this.analyzeAssignment(assignment, scope);
+      this.analyzeAssignment(assignment, scope, node.words.length === 0);
     }
     for (const redirect of node.redirects) {
       this.analyzeRedirect(redirect.op, redirect.fd, redirect.target, scope);
@@ -655,7 +677,61 @@ class Analyzer {
     return { cwd: scope.cwd };
   }
 
-  private analyzeAssignment(assignment: Assignment, scope: Scope): void {
+  private resolveScopeVariables(value: string, scope: Scope): string | null {
+    if (!scope.vars || scope.vars.size === 0) return value;
+    let unresolved = false;
+    const resolved = value.replace(
+      /\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g,
+      (match, braced: string | undefined, plain: string | undefined) => {
+        const name = braced || plain || "";
+        if (!name || !scope.vars!.has(name)) return match;
+        const replacement = scope.vars!.get(name);
+        if (replacement === null || replacement === undefined) {
+          unresolved = true;
+          return match;
+        }
+        return replacement;
+      },
+    );
+    return unresolved ? null : resolved;
+  }
+
+  private rememberAssignment(assignment: Assignment, scope: Scope): void {
+    if (!scope.vars) return;
+    const name = assignment.name;
+    if (!name || name.toUpperCase() === "PATH" || DANGEROUS_ENV.has(name.toUpperCase())) return;
+    const substitutions = assignment.word.substitutions || [];
+    const value = assignment.value || "";
+    if (
+      substitutions.length === 1 &&
+      (/^\s*(?:\$\(|`)/.test(value) || value.includes(substitutions[0] || "\u0000"))
+    ) {
+      const command = substitutions[0] || "";
+      if (/^\s*mktemp(?:\s|$)/i.test(command)) {
+        const template = command
+          .trim()
+          .split(/\s+/)
+          .slice(1)
+          .find((word) => !word.startsWith("-"));
+        scope.vars.set(name, template ? stripQuotes(template) : null);
+      } else {
+        scope.vars.set(name, null);
+      }
+      return;
+    }
+    if (substitutions.length || value.includes("$") || value.includes("`")) {
+      scope.vars.set(name, null);
+      return;
+    }
+    scope.vars.set(name, value);
+  }
+
+  private analyzeAssignment(
+    assignment: Assignment,
+    scope: Scope,
+    standalone = false,
+  ): void {
+    this.rememberAssignment(assignment, scope);
     for (const substitution of assignment.word.substitutions) {
       this.add("proc.exec", "medio", "usa sustitución de comandos", {
         target: substitution.trim(),
@@ -721,6 +797,10 @@ class Analyzer {
       this.deny(`la variable ${name} puede alterar o ejecutar otro programa`);
       return;
     }
+
+    // Una asignación local suelta no exporta la variable al entorno de los
+    // procesos hijos; se recuerda para resolver rutas sin bloquear por env.write.
+    if (standalone) return;
 
     this.add("env.write", "bajo", `define una variable de entorno (${name})`, {
       target: name,
@@ -1045,7 +1125,11 @@ class Analyzer {
       deny: (reason) => this.deny(reason),
       objective: (kind, summary, targets = []) => this.objective(kind, summary, targets),
       inspectPath: (value, effect, reason) => this.inspectPath(value, effect, reason, scope),
-      expandPath: (value) => expandEnvPath(value, { env: this.env, home: this.home }),
+      expandPath: (value) => {
+        const resolved = this.resolveScopeVariables(value, scope);
+        return expandEnvPath(resolved ?? value, { env: this.env, home: this.home });
+      },
+      resolveVariables: (value) => this.resolveScopeVariables(value, scope),
       chdir: (target) => setCwd(target),
       analyzeWords: (words) =>
         this.analyzeNode(
@@ -1548,6 +1632,9 @@ class Analyzer {
   ): void {
     const paths = scope.paths || this.paths;
     let text = stripQuotes(value);
+    if (!text) return;
+    const resolvedVariables = this.resolveScopeVariables(text, scope);
+    if (resolvedVariables !== null) text = resolvedVariables;
     if (!text) return;
     if (isNullDevicePath(text, scope.platform || this.platform)) return;
 

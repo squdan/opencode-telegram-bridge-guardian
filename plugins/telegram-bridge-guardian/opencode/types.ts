@@ -181,6 +181,8 @@ export type PendingPermissionAutoStatus =
   | "approved"
   | "inactive"
   | "denied"
+  /** El LLM recomienda rechazar, pero la decisión sigue siendo manual. */
+  | "advisory"
   | "blocked"
   | "failed";
 

@@ -31,8 +31,9 @@ comportamiento deja de ser fiable aunque los tests pasen.
     desactivación manual.
 15. La autoaprobación exige política explícita de capacidades, comando completo, hash coincidente y confianza
     suficiente. El hash cubre el texto redactado que ve el LLM; el comando original no se envía. El LLM solo
-    puede vetar o añadir capacidades; nunca autoriza por sí solo, con la única excepción acotada de `unknown` en
-    el perfil amplio descrita en el punto 19.
+    puede recomendar veto o añadir capacidades; nunca autoriza por sí solo, con la única excepción acotada de
+    `unknown` en el perfil amplio descrita en el punto 19. Un veto del LLM es consultivo y no produce una
+    denegación automática.
 16. La confianza mínima general del LLM es `0,80`; para `unknown` en el perfil amplio se exige el mayor entre
     `minLlmConfidence` y `GUARDIAN_WIDE_UNKNOWN_MIN_CONFIDENCE_PERCENT / 100` (`85` por defecto, rango `80–100`).
 17. El análisis local es la autoridad para capacidades estructurales (`unknown`, `outside.workspace`,
@@ -213,3 +214,21 @@ comportamiento deja de ser fiable aunque los tests pasen.
 90. El informe distingue el `cwd` aportado por el evento (`cwdSource = event`) del que usa el análisis cuando
     falta (`cwdEffective = workspaceRoot`, `cwdSource = workspace-fallback`). La ausencia de `cwd` no cambia la
     contención: las rutas relativas se resuelven contra la raíz del workspace.
+
+## Decisiones consultivas, Git y reportes
+
+91. Un veto del LLM es una recomendación consultiva: no se envía una respuesta automática de rechazo y la
+    solicitud sigue pendiente para que el usuario decida. Un bloqueo de política se registra como `blocked` o
+    manual; `failed` se reserva para errores técnicos reales.
+92. Las lecturas de Git producen `git.read` y pueden autoaprobarse según la política. Las escrituras producen
+    `git.write` y nunca se autoaprueban, incluidas las categorías personalizadas.
+93. Acceder a metadatos de `.git` no es `secrets.read` por sí solo. Solo las credenciales explícitas de Git
+    (`.git-credentials`, claves sensibles de configuración o URLs con credenciales embebidas) generan
+    `secrets.read`.
+94. Una acción `external_directory` sin ruta verificable dentro del workspace o de las rutas seguras añade
+    `outside.workspace` y `unknown`; no puede usar la excepción amplia de `unknown` para autoaprobarse.
+95. Las asignaciones locales simples y las rutas creadas por `mktemp` se siguen durante la secuencia para
+    resolver su contención. Las variables no resolubles, los comodines de escritura y las rutas dinámicas no
+    verificables siguen siendo `unknown`.
+96. El informe incluye la huella del código instalado y un resumen de entradas `unknown` por motivo, además del
+    `pluginVersion`, para detectar copias desactualizadas y medir la reducción de `unknown`.

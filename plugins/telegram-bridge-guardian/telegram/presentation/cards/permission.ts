@@ -85,7 +85,11 @@ function autoBlock(detail: PendingPermissionDetail): string {
       reason: escapeHtml(truncateEnd(detail.autoReason || t("common.unavailable"), 120)),
     })}`;
   }
-  if (detail.autoStatus === "denied") return `🛡️ ${t("permission.auto_denied")}`;
+  if (detail.autoStatus === "denied" || detail.autoStatus === "advisory") {
+    return `🛡️ ${t("permission.auto_advice_deny", {
+      reason: escapeHtml(truncateEnd(detail.autoReason || t("common.unknown"), 140)),
+    })}`;
+  }
   if (detail.autoStatus === "failed") {
     return `🛡️ ${t("permission.auto_failed", {
       reason: escapeHtml(truncateEnd(detail.autoReason || t("common.unknown"), 120)),

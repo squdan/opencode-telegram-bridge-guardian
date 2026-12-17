@@ -261,7 +261,6 @@ test("las categorías y las capacidades usan el mismo vocabulario", () => {
     "runtime",
   ]);
   assert.deepEqual(capabilitiesForCategories(["config"]), [
-    "git.write",
     "system.config",
     "env.read",
     "env.write",

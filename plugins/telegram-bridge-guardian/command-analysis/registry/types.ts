@@ -108,6 +108,8 @@ export type CommandContext = {
   ) => void;
   /** Expande variables de entorno de ruta; nunca devuelve valores sensibles. */
   expandPath: (value: string) => PathExpansion;
+  /** Sustituye variables locales conocidas de la secuencia actual. */
+  resolveVariables?: (value: string) => string | null;
   /** Cambia el cwd virtual para los comandos siguientes de la secuencia. */
   chdir: (target: string) => void;
   analyzeWords: (words: import("../syntax/ast").Word[]) => void;

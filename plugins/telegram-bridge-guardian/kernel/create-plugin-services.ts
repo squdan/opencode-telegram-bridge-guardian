@@ -30,7 +30,7 @@ import {
 import { isManualLocale, setLocale } from "../shared/i18n/index";
 import { firstString } from "../shared/text";
 import { normalizeVersion } from "../shared/version";
-import { resolvePluginVersion } from "../shared/plugin-version";
+import { resolvePluginFingerprint, resolvePluginVersion } from "../shared/plugin-version";
 import { resolveGitBranch } from "../shared/git";
 import { minimalChildEnv } from "../shared/env";
 import { CONFIG } from "../shared/config";
@@ -187,6 +187,7 @@ export async function createPluginServices(ctx: any): Promise<PluginServices> {
     displayAgent: () => "",
     versionLabel: () => "",
     pluginVersionLabel: () => resolvePluginVersion(),
+    pluginFingerprint: () => resolvePluginFingerprint(),
     header: () => "",
     usageFooter: () => "",
 

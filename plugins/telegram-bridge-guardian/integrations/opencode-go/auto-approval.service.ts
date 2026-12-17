@@ -52,7 +52,13 @@ export type AutoApprovalInput = PermissionSafetyInput & {
 export type AutoApprovalEvaluation =
   | { kind: "approve"; assessment: SafetyAssessment }
   | { kind: "deny"; reason: string; assessment?: SafetyAssessment }
-  | { kind: "manual"; reason: string; assessment?: SafetyAssessment };
+  | {
+      kind: "manual";
+      reason: string;
+      assessment?: SafetyAssessment;
+      /** Bloqueo de política: no es un fallo técnico del análisis. */
+      blocked?: boolean;
+    };
 
 type AutoApprovalStatus = "disabled" | "awaiting-confirmation" | "enabled" | "unavailable";
 
@@ -720,7 +726,7 @@ export class PermissionAutoApprovalService {
       now: Date.now(),
     });
     if (precheck.decision !== "approve") {
-      return { kind: "manual", reason: precheck.reason, assessment };
+      return { kind: "manual", reason: precheck.reason, assessment, blocked: true };
     }
 
     const decision = evaluateAutoApproval({
@@ -743,7 +749,7 @@ export class PermissionAutoApprovalService {
     }
     // Un bloqueo de política no es un fallo del LLM: no debe acumular fallos
     // ni desactivar la funcionalidad.
-    return { kind: "manual", reason: decision.reason, assessment };
+    return { kind: "manual", reason: decision.reason, assessment, blocked: true };
   }
 
   private resetToDisabled(model: string): void {

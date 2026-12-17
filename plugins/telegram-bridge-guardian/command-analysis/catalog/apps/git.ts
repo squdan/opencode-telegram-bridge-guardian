@@ -309,15 +309,6 @@ function inspectConfig(
 
   ctx.add("git.read", "bajo", "consulta la configuración de Git");
 
-  if (flags.has("--list") || flags.has("-l")) {
-    ctx.add(
-      "secrets.read",
-      "crítico",
-      "la lista completa de configuración puede incluir credenciales",
-    );
-    return;
-  }
-
   const key = values[0]?.text ?? "";
   if (key && CONFIG_SENSITIVE_KEY.test(key)) {
     ctx.add("secrets.read", "crítico", `consulta una clave de configuración sensible (${key})`);
@@ -385,6 +376,59 @@ export const gitSpec: CommandSpec = {
 
     if (name === "config") {
       inspectConfig(ctx, rest);
+      return;
+    }
+
+    if (name === "worktree") {
+      const action = rest.find((word) => !word.text.startsWith("-"))?.text.toLowerCase() ?? "";
+      if (!action || action === "list" || action === "help") {
+        ctx.add("git.read", "bajo", "consulta worktrees de Git (git worktree list)");
+        return;
+      }
+      ctx.add("git.write", "medio", `modifica worktrees de Git (git worktree ${action})`);
+      if (["prune", "remove"].includes(action)) {
+        ctx.add("fs.delete", "alto", "elimina worktrees de Git");
+      }
+      return;
+    }
+
+    if (name === "reflog") {
+      const action = rest.find((word) => !word.text.startsWith("-"))?.text.toLowerCase() || "show";
+      if (["show", "list"].includes(action)) {
+        ctx.add("git.read", "bajo", "consulta el reflog de Git");
+        return;
+      }
+      if (action === "expire") {
+        ctx.deny("expira el historial de Git");
+        return;
+      }
+      ctx.add("git.write", "medio", `modifica el reflog de Git (git reflog ${action})`);
+      ctx.add("fs.delete", "alto", "modifica o elimina entradas del reflog");
+      return;
+    }
+
+    if (name === "stash") {
+      const action = rest.find((word) => !word.text.startsWith("-"))?.text.toLowerCase() || "push";
+      if (["list", "show"].includes(action)) {
+        ctx.add("git.read", "bajo", `consulta el stash de Git (git stash ${action})`);
+        return;
+      }
+      ctx.add("git.write", "medio", `modifica el stash de Git (git stash ${action})`);
+      if (["drop", "clear"].includes(action)) {
+        ctx.add("fs.delete", "alto", "elimina entradas del stash");
+      } else {
+        ctx.add("fs.write", "medio", "modifica el árbol de trabajo");
+      }
+      return;
+    }
+
+    if (name === "notes") {
+      const action = rest[0]?.text.toLowerCase() || "list";
+      if (["list", "show"].includes(action)) {
+        ctx.add("git.read", "bajo", `consulta notas de Git (git notes ${action})`);
+        return;
+      }
+      ctx.add("git.write", "medio", `modifica notas de Git (git notes ${action})`);
       return;
     }
 

@@ -26,6 +26,8 @@ export const readCommands: CommandSpec[] = [
   readOnly("more", "Paginador de lectura"),
   readOnly("wc", "Cuenta líneas, palabras y bytes"),
   readOnly("stat", "Muestra metadatos de archivos"),
+  readOnly("readlink", "Resuelve enlaces simbólicos"),
+  readOnly("cal", "Muestra un calendario"),
   readOnly("file", "Identifica el tipo de archivo"),
   readOnly("ls", "Lista directorios"),
   readOnly("tree", "Lista un árbol de directorios"),
@@ -82,7 +84,12 @@ export const readCommands: CommandSpec[] = [
     baseCapabilities: ["fs.read"],
     handler: (ctx) => {
       for (const word of ctx.args) {
-        if (word.dynamic && !isBenignExpansion(word.text)) {
+        const resolved = ctx.resolveVariables?.(word.text);
+        if (
+          word.dynamic &&
+          !isBenignExpansion(word.text) &&
+          (resolved === null || resolved === undefined || /\$|`/.test(resolved))
+        ) {
           ctx.add("unknown", "medio", "usa expansión dinámica", { target: word.text });
         }
         if (word.glob) ctx.add("unknown", "medio", "usa comodines de shell", { target: word.text });
@@ -95,7 +102,12 @@ export const readCommands: CommandSpec[] = [
     baseCapabilities: ["fs.read"],
     handler: (ctx) => {
       for (const word of ctx.args) {
-        if (word.dynamic && !isBenignExpansion(word.text)) {
+        const resolved = ctx.resolveVariables?.(word.text);
+        if (
+          word.dynamic &&
+          !isBenignExpansion(word.text) &&
+          (resolved === null || resolved === undefined || /\$|`/.test(resolved))
+        ) {
           ctx.add("unknown", "medio", "usa expansión dinámica", { target: word.text });
         }
         if (word.glob) ctx.add("unknown", "medio", "usa comodines de shell", { target: word.text });

@@ -3,6 +3,26 @@
 Todas las fechas usan el formato AAAA-MM-DD. Cada entrada describe el comportamiento que ofrece el proyecto
 y la garantía que mantiene, no un inventario de funciones.
 
+## [1.1.0] - 2026-12-17
+
+### Permisos y análisis
+
+- El veto del LLM es consultivo: nunca produce una denegación automática. Las solicitudes vetadas siguen
+  pendientes para decisión manual y la tarjeta muestra la recomendación.
+- Los bloqueos de política se registran como `blocked` o manuales; `failed` queda reservado para errores
+  técnicos reales.
+- `git.write` nunca se autoaprueba. Las lecturas de Git, incluidas las variantes de worktree, reflog, stash,
+  notas y configuración, producen `git.read` y pueden autoaprobarse según la política.
+- Los metadatos de `.git` no se consideran lectura de secretos; solo las credenciales explícitas de Git y las
+  claves sensibles de configuración producen `secrets.read`.
+- Las acciones `external_directory` sin ruta verificable añaden `outside.workspace` y `unknown`.
+- Las asignaciones locales simples y las rutas creadas con `mktemp` se siguen durante la secuencia para
+  resolver su contención sin perder el fail-closed.
+- Se reducen los `unknown` en tuberías POSIX sin empate artificial con Nushell, en utilidades de lectura
+  (`readlink`, `stat`, `cal`, `npm explain`, `gh`), en filtros de `jq` y en código inline de Perl.
+- El informe incluye `pluginFingerprint` y `unknownSummary` para detectar copias desactualizadas y medir la
+  reducción de `unknown`.
+
 ## [1.0.0] - 2026-12-01
 
 Primera versión pública. El plugin se distribuye como directorio TypeScript para OpenCode V2 y se instala

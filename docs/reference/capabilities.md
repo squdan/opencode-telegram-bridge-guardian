@@ -20,7 +20,7 @@ La fuente única es `shared/capabilities.ts`. La política vive en
 | `pkg.install` | instalación | Sí, según preset | riesgo |
 | `pkg.publish` | instalación | Nunca | riesgo |
 | `git.read` | lectura | Sí, según preset | local |
-| `git.write` | configuración | No por defecto | riesgo |
+| `git.write` | configuración | Nunca | riesgo |
 | `system.config` | configuración | No por defecto | riesgo |
 | `system.power` | configuración | Nunca | riesgo |
 | `disk.destroy` | configuración | Nunca | riesgo |

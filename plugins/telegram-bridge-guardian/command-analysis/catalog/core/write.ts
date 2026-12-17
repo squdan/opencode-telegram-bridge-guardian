@@ -65,6 +65,17 @@ export const writeCommands: CommandSpec[] = [
   copyLike("mv", "Mueve o renombra archivos", ["-t", "--target-directory", "-S", "--suffix"]),
   copyLike("install", "Instala archivos", ["-t", "--target-directory", "-m", "--mode"]),
   copyLike("ln", "Crea enlaces", ["-t", "--target-directory", "-S", "--suffix"]),
+  {
+    id: "mktemp",
+    summary: "Crea un archivo o directorio temporal",
+    platforms: POSIX,
+    baseCapabilities: ["fs.write"],
+    handler: (ctx) => {
+      const template = nonOptionWords(ctx.args)[0];
+      if (template) ctx.inspectPath(template.text, "write", "plantilla de mktemp");
+      ctx.add("fs.write", "bajo", "crea un archivo o directorio temporal");
+    },
+  },
   writePaths("touch", "Crea o actualiza archivos"),
   writePaths("mkdir", "Crea directorios"),
   writePaths("rmdir", "Elimina directorios vacíos"),

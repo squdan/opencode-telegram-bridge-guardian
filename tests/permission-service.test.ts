@@ -606,6 +606,90 @@ test("las solicitudes y decisiones se registran para el informe final", async ()
   }
 });
 
+test("un bloqueo de política se registra como blocked, no como failed", async () => {
+  resetConfig({} as any);
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "guardian-perm-"));
+  const sent: Array<{ text: string; markup?: any }> = [];
+  const { services, outcomes } = makeAutoApproveServices(workspace, sent);
+  services.autoApproval.evaluate = async () => ({
+    kind: "manual",
+    reason: "unknown con confianza insuficiente",
+    blocked: true,
+  });
+  try {
+    const manager = createPermissionManager(services);
+    await manager.announcePendingPermission(
+      {
+        requestID: "req_policy_blocked",
+        sessionID: "ses_1",
+        action: "read",
+        resources: ["README.md"],
+        save: ["read:README.md"],
+      },
+      "ses_1",
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(outcomes.includes("blocked"), outcomes.join(","));
+    assert.ok(!outcomes.includes("failed"), outcomes.join(","));
+    const detail = services.pendingPermissionCardsByToken.get(
+      [...services.pendingPermissionCardsByToken.keys()][0],
+    )?.details[0];
+    assert.equal(detail?.autoStatus, "blocked");
+    assert.equal(detail?.autoReason, "unknown con confianza insuficiente");
+  } finally {
+    resetConfig({} as any);
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test("un veto del LLM es consultivo y no se registra como denegación automática", async () => {
+  resetConfig({} as any);
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "guardian-perm-"));
+  const sent: Array<{ text: string; markup?: any }> = [];
+  const { services, audits, outcomes } = makeAutoApproveServices(workspace, sent);
+  let replies = 0;
+  services.ctx.permission.reply = async () => {
+    replies += 1;
+  };
+  services.autoApproval.evaluate = async () => ({
+    kind: "deny",
+    reason: "parece peligroso",
+    assessment: {
+      decision: "deny",
+      confidence: 0.9,
+      capabilities: [],
+      commandHash: "hash",
+      reason: "parece peligroso",
+    },
+  });
+  try {
+    const manager = createPermissionManager(services);
+    await manager.announcePendingPermission(
+      {
+        requestID: "req_llm_deny",
+        sessionID: "ses_1",
+        action: "read",
+        resources: ["README.md"],
+        save: ["read:README.md"],
+      },
+      "ses_1",
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(outcomes.includes("auto-denied"), false);
+    assert.equal(audits.some((entry) => entry.kind === "auto-denied"), false);
+    assert.equal(replies, 0);
+    const pending = services.pendingPermissionCardsByToken.get(
+      [...services.pendingPermissionCardsByToken.keys()][0],
+    );
+    assert.equal(pending?.details[0]?.autoStatus, "advisory");
+    const card = sent.map((item) => item.text).join("\n");
+    assert.match(card, /recomienda rechazar|decide manualmente/i);
+  } finally {
+    resetConfig({} as any);
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
 test("la autoaprobación no se notifica por defecto pero sí se contabiliza", async () => {
   resetConfig({} as any);
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "guardian-perm-"));

@@ -689,6 +689,7 @@ test("riesgo medio no autoaprueba si PATH apunta fuera de las rutas permitidas",
     integrity: { hasCommand: true, truncated: false, analysisSafe: true },
   });
   assert.equal(result.kind, "manual");
+  assert.equal(result.blocked, true);
   assert.match(result.reason, /env\.path|toolchain/);
 });
 

@@ -32,7 +32,7 @@ const SECRET_PATH_PATTERNS: RegExp[] = [
   /(^|[\\/])data[\\/](?:misc[\\/]keystore([\\/]|$)|system[\\/]users[\\/]\d+[\\/]accounts\.db$)/i,
   /(^|[\\/])\.(?:pgpass|my\.cnf|mylogin\.cnf|mongorc\.js)$/i,
   /(^|[\\/])\.terraform([\\/]|$)/i,
-  /(^|[\\/])\.git([\\/]|$)/i,
+  /(^|[\\/])\.git[\\/]config$/i,
   /(^|[\\/])\.npmrc($|[\\/])/i,
   /(^|[\\/])\.yarnrc(?:\.yml)?($|[\\/])/i,
   /(^|[\\/])\.pypirc($|[\\/])/i,

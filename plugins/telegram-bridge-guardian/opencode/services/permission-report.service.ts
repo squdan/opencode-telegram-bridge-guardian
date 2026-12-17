@@ -17,6 +17,7 @@ import { redactForAnalysis, redactSecrets } from "../../shared/redaction";
 import { truncateText } from "../../shared/text";
 import { t } from "../../shared/i18n/index";
 import { normalizeConfiguredPath } from "../../shared/safe-paths";
+import { resolvePluginFingerprint } from "../../shared/plugin-version";
 import {
   classifyLlmCapabilities,
   wideUnknownMinConfidence,
@@ -280,6 +281,7 @@ export function createPermissionReport(services: PluginServices) {
     }
     if (entry.llm.ignoredCapabilities.length) hints.add("llmNoiseIgnored");
     if (entry.llm.addedCapabilities.length) hints.add("llmAddedCapabilities");
+    if (entry.local.capabilities.includes("unknown")) hints.add("unknownDetected");
     if (entry.llm.decision === "deny" && entry.local.decision !== "deny") {
       hints.add("llmBlockedButLocalAllowed");
     }
@@ -472,10 +474,17 @@ export function createPermissionReport(services: PluginServices) {
       entries.set(detail.requestID, entry);
     }
     const policy = currentPolicy();
+    const strictUnknown = Boolean(
+      entry.local.capabilities.includes("unknown") &&
+        policy?.preset === "wide" &&
+        policy.allowMediumRisk &&
+        policy.allowHighRisk,
+    );
     const classified = classifyLlmCapabilities(
       entry.local.capabilities,
       detail.llmCapabilities || [],
       policy,
+      { strict: strictUnknown },
     );
     entry.llm = {
       status: detail.llmStatus,
@@ -598,11 +607,25 @@ export function createPermissionReport(services: PluginServices) {
     const counts = countsFor(entries);
     const hints = new Set<string>();
     for (const entry of entries) for (const hint of entry.reviewHints) hints.add(hint);
+    const unknownByReason: Record<string, number> = {};
+    let unknownEntries = 0;
+    for (const entry of entries) {
+      if (!entry.local.capabilities.includes("unknown")) continue;
+      unknownEntries += 1;
+      const code = entry.local.reasonCode || "unknown";
+      unknownByReason[code] = (unknownByReason[code] || 0) + 1;
+    }
     return {
       schemaVersion: 1,
       generatedAt: new Date().toISOString(),
       pluginVersion: services.pluginVersionLabel?.() || "",
+      pluginFingerprint:
+        services.pluginFingerprint?.() || resolvePluginFingerprint(),
       runtimeVersion: services.versionLabel?.() || "",
+      unknownSummary: {
+        entries: unknownEntries,
+        byReasonCode: unknownByReason,
+      },
       session: {
         rootSessionID: meta.rootSessionID,
         treeSessionIDs: [...meta.sessionIDs],

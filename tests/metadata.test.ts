@@ -38,6 +38,7 @@ test("la lista de nunca autoaprobar se deriva de la política", () => {
   assert.deepEqual([...NEVER_AUTO_APPROVE].sort(), derived);
   assert.ok(derived.includes("secrets.read"));
   assert.ok(derived.includes("unknown"));
+  assert.ok(derived.includes("git.write"));
   assert.ok(!derived.includes("fs.read"));
 });
 
@@ -45,7 +46,7 @@ test("las categorías de activación solo incluyen capacidades resumibles", () =
   const read = capabilitiesForCategories(["read"]);
   assert.deepEqual(read, ["fs.read"]);
   const config = capabilitiesForCategories(["config"]);
-  assert.deepEqual(config, ["git.write", "system.config", "env.read", "env.write"]);
+  assert.deepEqual(config, ["system.config", "env.read", "env.write"]);
 });
 
 test("todo comando del manifiesto resuelve y todo handler tiene entrada", () => {

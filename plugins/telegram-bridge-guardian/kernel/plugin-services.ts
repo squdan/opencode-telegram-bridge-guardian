@@ -158,6 +158,8 @@ export type PluginServices = {
   versionLabel: () => string;
   /** Versión del propio plugin (VERSION/package.json), no la de OpenCode. */
   pluginVersionLabel?: () => string;
+  /** Huella del código instalado para detectar copias desactualizadas. */
+  pluginFingerprint?: () => string;
   header: (
     title: string,
     sessionID?: string,

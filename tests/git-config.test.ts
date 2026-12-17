@@ -58,11 +58,11 @@ test("git config de lectura de claves sensibles exige secrets.read", () => {
   }
 });
 
-test("git config --list se trata como lectura amplia y exige secrets.read", () => {
+test("git config --list es lectura de configuración y no lectura de secretos por sí sola", () => {
   for (const command of ["git config --list", "git config -l", "git config --list --show-origin"]) {
     const result = caps(command);
     assert.ok(result.includes("git.read"), `${command} -> ${result.join(",")}`);
-    assert.ok(result.includes("secrets.read"), `${command} -> ${result.join(",")}`);
+    assert.ok(!result.includes("secrets.read"), `${command} -> ${result.join(",")}`);
     assert.ok(!result.includes("system.config"), `${command} -> ${result.join(",")}`);
   }
 });

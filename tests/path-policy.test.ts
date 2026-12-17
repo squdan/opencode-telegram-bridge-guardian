@@ -233,6 +233,26 @@ test("/dev/null y las duplicaciones de file descriptor no son escrituras", () =>
   assert.ok(!caps.includes("outside.workspace"));
 });
 
+test("external_directory sin ruta verificable no puede autoaprobarse por unknown", () => {
+  const dynamic = analyzeCapabilities({
+    action: "external_directory",
+    command: "",
+    resources: ["/tmp/*"],
+    workspaceRoot: "/tmp/guardian-workspace",
+  }).capabilities;
+  assert.ok(dynamic.includes("unknown"));
+  assert.ok(dynamic.includes("outside.workspace"));
+
+  const missing = analyzeCapabilities({
+    action: "external_directory",
+    command: "",
+    resources: [],
+    workspaceRoot: "/tmp/guardian-workspace",
+  }).capabilities;
+  assert.ok(missing.includes("unknown"));
+  assert.ok(missing.includes("outside.workspace"));
+});
+
 test("cd dentro de workspace o ruta segura no se deniega; fuera sí", () => {
   const safeDir = fs.mkdtempSync(path.join(os.tmpdir(), "guardian-cd-safe-"));
   assert.equal(

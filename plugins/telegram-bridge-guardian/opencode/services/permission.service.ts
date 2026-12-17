@@ -437,25 +437,21 @@ export function createPermissionManager(services: PluginServices) {
         await autoApprovePendingRequest(currentPending, currentDetail);
       }
     } else if (evaluation.kind === "deny") {
+      // El LLM es consultivo: nunca deniega automáticamente. Se deja la
+      // solicitud pendiente para que el usuario decida con la recomendación.
       if (!wasBlocked) {
-        currentDetail.autoStatus = "denied";
+        currentDetail.autoStatus = "advisory";
         currentDetail.autoReason = evaluation.reason;
       }
       await services.auditLog?.record?.({
         ...auditBase,
-        kind: wasBlocked ? "manual" : "auto-denied",
+        kind: "manual",
         reason: wasBlocked ? currentDetail.autoReason : evaluation.reason,
       });
-      services.permissionReport?.recordDecision?.(
-        currentPending.sessionID,
-        requestID,
-        wasBlocked ? "blocked" : "auto-denied",
-        wasBlocked ? currentDetail.autoReason : evaluation.reason,
-        currentDetail,
-      );
     } else {
+      const policyBlocked = wasBlocked || evaluation.blocked === true;
       if (!wasBlocked) {
-        currentDetail.autoStatus = "failed";
+        currentDetail.autoStatus = policyBlocked ? "blocked" : "failed";
         currentDetail.autoReason = evaluation.reason;
       }
       await services.auditLog?.record?.({
@@ -466,7 +462,7 @@ export function createPermissionManager(services: PluginServices) {
       services.permissionReport?.recordDecision?.(
         currentPending.sessionID,
         requestID,
-        wasBlocked ? "blocked" : "failed",
+        policyBlocked ? "blocked" : "failed",
         wasBlocked ? currentDetail.autoReason : evaluation.reason,
         currentDetail,
       );

@@ -19,7 +19,7 @@ sin convertir el chat en un flujo de mensajes que hay que leer a mano.
 
 ## Estado
 
-- Versión `1.0.0`; el tag y la release se generan desde `master`.
+- Versión `1.1.0`; el tag y la release se generan desde `master`.
 - CI con typecheck en Linux, Windows y macOS Intel, tests en Linux y auditoría de dependencias.
 - CodeQL, dependency review y Dependabot activos.
 - Licencia GPL-3.0-or-later.
@@ -482,9 +482,12 @@ Al activarla, cada `permission.asked` se evalúa antes de publicar la tarjeta:
 La confianza mínima general es `0,80`. Para `unknown` en el perfil amplio se exige
 `max(0,80, GUARDIAN_WIDE_UNKNOWN_MIN_CONFIDENCE_PERCENT / 100)`, con `85` por defecto. El análisis local es la
 autoridad para capacidades estructurales (`unknown`,
-`outside.workspace`, `env.path`, `tests`, `runtime`…); el LLM solo puede vetar o añadir riesgos concretos como
-red, secretos, escritura, borrado, instalación, publicación o privilegios. Así se evita que el modelo bloquee
-comandos de proyecto por repetir capacidades que ya ha resuelto el AST.
+`outside.workspace`, `env.path`, `tests`, `runtime`…); el LLM solo puede recomendar veto o añadir riesgos
+concretos como red, secretos, escritura, borrado, instalación, publicación o privilegios. Así se evita que el
+modelo bloquee comandos de proyecto por repetir capacidades que ya ha resuelto el AST. El análisis del LLM se
+mantiene también cuando el análisis local deniega o bloquea: sirve como segunda opinión para detectar errores
+del analizador local y dar contexto al usuario. Un veto del LLM es consultivo y nunca se convierte en una
+denegación automática; la decisión final sigue siendo manual.
 
 La autoaprobación nunca usa `always`, nunca ejecuta comandos y deja un aviso visible. No caduca por tiempo:
 permanece activa hasta reiniciar el plugin, cambiar de modelo, perder OpenCode Go o desactivarla manualmente.
@@ -498,7 +501,8 @@ se desactiva.
 Cada tarjeta muestra la decisión local informativa: `aprobar una vez`, `aprobar siempre` o `denegar`, con el
 nivel de riesgo y el motivo. Si la autoaprobación está activa, la tarjeta muestra también la **decisión del LLM**
 (aprobar/rechazar/sin decisión clara, confianza y motivo) y el **motivo por el que no se autoaprobó**, sin
-necesidad de pulsar «Analizar solicitud». El LLM es consultivo: no puede desbloquear un `denegar` local.
+necesidad de pulsar «Analizar solicitud». El LLM es consultivo: no puede desbloquear un `denegar` local ni
+provocar un rechazo automático; cuando recomienda rechazar, la solicitud sigue pendiente para decisión manual.
 
 El motor analiza la acción, los recursos, el comando y los patrones que OpenCode propone guardar. Deniega
 patrones claramente peligrosos: borrados recursivos de raíces amplias, acceso a secretos, exfiltración,
@@ -514,9 +518,16 @@ El plugin calcula además un conjunto de **capacidades** (`fs.read`, `fs.write`,
 `secrets.read`, `outside.workspace`, `unknown`). En Telegram se muestran con etiquetas humanas: «leer archivos»,
 «ejecutar procesos», «usar toolchain/PATH», «no verificable»… La autoaprobación nunca se basa en «el motor no lo
 denegó»: exige que una política explícita permita todas las capacidades locales. `secrets.read`,
-`outside.workspace` y `secrets.read` no se autoaprueban nunca. `unknown` solo se autoaprueba en el perfil amplio
-con la excepción acotada descrita en la sección 10.1: confianza suficiente, hash correcto, comando completo y
-ninguna capacidad peligrosa añadida.
+`outside.workspace`, `git.write` y el resto de capacidades críticas no se autoaprueban nunca. `unknown` solo se
+autoaprueba en el perfil amplio con la excepción acotada descrita en la sección 10.1: confianza suficiente,
+hash correcto, comando completo y ninguna capacidad peligrosa añadida.
+
+Las lecturas de Git (`status`, `log`, `diff`, `show`, consulta de configuración, listado de ramas, etiquetas,
+remotos, worktrees, reflog, stash y notas) producen `git.read` y pueden autoaprobarse según la política. Las
+escrituras de Git producen `git.write` y nunca se autoaprueban. Los metadatos de `.git` no se consideran
+secretos por sí solos; solo las credenciales explícitas de Git, como `.git-credentials` o claves sensibles de
+configuración, producen `secrets.read`. Una acción `external_directory` sin ruta verificable dentro del
+workspace o de las rutas seguras añade `outside.workspace` y `unknown` y no se autoaprueba.
 
 El código inline (`node <<EOF`, `python - <<PY`, `bash -c`), los loaders personalizados y las regiones que el
 analizador no puede verificar siguen siendo manuales. La tarjeta explica que deben moverse a un script del

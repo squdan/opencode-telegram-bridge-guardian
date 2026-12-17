@@ -139,6 +139,8 @@ test("el informe guarda análisis local, LLM, decisión, rutas y política", () 
     const parsed = JSON.parse(raw);
     assert.equal(parsed.schemaVersion, 1);
     assert.equal(parsed.pluginVersion, "2.5.0");
+    assert.match(parsed.pluginFingerprint, /^(?:sha256:[a-f0-9]{16}|unknown)$/);
+    assert.deepEqual(parsed.unknownSummary, { entries: 0, byReasonCode: {} });
     assert.equal(parsed.runtimeVersion, "1.0.0");
     assert.equal(parsed.autoApproval.preset, "wide");
     assert.equal(parsed.autoApproval.policy.allowHighRisk, true);
@@ -179,6 +181,60 @@ test("el informe guarda análisis local, LLM, decisión, rutas y política", () 
       assert.equal(second.status, "skipped");
       assert.equal(second.empty, true);
     }
+  } finally {
+    resetConfig({} as any);
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("el informe clasifica en estricto las adiciones del LLM cuando hay unknown", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "guardian-report-unknown-"));
+  resetConfig({ GUARDIAN_PERMISSION_REPORT_DIR: directory } as any);
+  try {
+    const report = createPermissionReport(makeServices());
+    const detail = makeDetail({
+      capabilities: ["unknown", "fs.read"],
+      recommendation: {
+        decision: "once",
+        risk: "medio",
+        reason: "ruta dinámica",
+        code: "path.dynamic",
+        params: { detail: "ruta dinámica" },
+        signals: ["ruta dinámica"],
+      },
+    });
+    report.recordRequest("ses_1", detail, {
+      workspaceRoot: "/workspace/proyecto",
+      safeRoots: ["/workspace/proyecto"],
+      toolchainRoots: [],
+    });
+    report.recordEvaluation(
+      "ses_1",
+      {
+        ...detail,
+        llmStatus: "ok",
+        llmDecision: "approve",
+        llmConfidence: 0.9,
+        llmCapabilities: ["env.path"],
+        llmModel: "modelo-llm",
+      },
+      "consulta",
+    );
+    const result = report.flushRun({
+      rootSessionID: "ses_1",
+      sessionIDs: ["ses_1"],
+      outcome: "succeeded",
+    });
+    assert.equal(result.ok, true);
+    if (!result.ok || result.empty) return assert.fail("el informe no se generó");
+    const parsed = JSON.parse(fs.readFileSync(result.path, "utf8"));
+    assert.deepEqual(parsed.entries[0].llm.addedCapabilities, ["env.path"]);
+    assert.deepEqual(parsed.entries[0].llm.ignoredCapabilities, []);
+    assert.ok(parsed.entries[0].reviewHints.includes("unknownDetected"));
+    assert.deepEqual(parsed.unknownSummary, {
+      entries: 1,
+      byReasonCode: { "path.dynamic": 1 },
+    });
   } finally {
     resetConfig({} as any);
     fs.rmSync(directory, { recursive: true, force: true });
