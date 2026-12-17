@@ -1,6 +1,7 @@
 # Reglas locales de ejemplo
 
-Copia este fichero como `AGENTS.local.md` y ajústalo a tu equipo. No se versiona.
+Copia este fichero como `AGENTS.local.md` y ajústalo a tu equipo. No se versiona y nunca puede contradecir
+`AGENTS.md` ni `AGENTS/`.
 
 ```md
 ## Entorno local

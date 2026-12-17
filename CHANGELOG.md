@@ -23,6 +23,17 @@ y la garantía que mantiene, no un inventario de funciones.
 - El informe incluye `pluginFingerprint` y `unknownSummary` para detectar copias desactualizadas y medir la
   reducción de `unknown`.
 
+### Documentación y skills
+
+- `AGENTS.md` queda como índice de reglas duras, mapa de lectura y catálogo de skills.
+- Las reglas detalladas viven por tema en `AGENTS/` y los procedimientos paso a paso en `.opencode/skills/`.
+- `docs/index.md` es el mapa de documentación; `docs/how-to/` enlaza a las skills canónicas sin duplicar pasos.
+- `README.md` queda como portada y uso rápido; el detalle técnico vive en `docs/`.
+- `docs/repository.md` separa el mantenimiento del repositorio y `docs/release.md` concentra la decisión de
+  versión, empaquetado y publicación.
+- Las pruebas documentales comprueban enlaces de `AGENTS/` y `.opencode/skills/`, frontmatter de skills, mapa de
+  dueños y ausencia de `AGENTS.md` dentro del plugin.
+
 ## [1.0.0] - 2026-12-01
 
 Primera versión pública. El plugin se distribuye como directorio TypeScript para OpenCode V2 y se instala

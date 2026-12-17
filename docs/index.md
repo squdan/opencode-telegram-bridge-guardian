@@ -1,6 +1,7 @@
 # Documentación
 
-Cada tema tiene un documento canónico. `README.md` resume el uso; aquí está el detalle.
+Cada tema tiene un documento canónico. `README.md` resume el uso; aquí está el detalle. Las guías paso a
+paso de tareas viven en `.opencode/skills/`; este directorio no las duplica.
 
 ## Empezar
 
@@ -8,6 +9,7 @@ Cada tema tiene un documento canónico. `README.md` resume el uso; aquí está e
 - [Cómo se decide un permiso](start/como-se-decide-un-permiso.md).
 - [README](../README.md): instalación, configuración rápida y comandos.
 - [Variables de entorno](environment.md): referencia completa y niveles de configuración.
+- [Configuración avanzada](advanced-config.md): timeouts, reintentos y límites internos.
 - [Diagnóstico y soporte](diagnostics.md): logs, informes y cómo adjuntarlos a un issue.
 
 ## Usar el plugin
@@ -17,7 +19,7 @@ Cada tema tiene un documento canónico. `README.md` resume el uso; aquí está e
 - [Referencia de eventos](event-reference.md).
 - [Garantías e invariantes](invariants.md).
 - [Capacidades y política](reference/capabilities.md).
-- [Preguntas de diagnóstico](../README.md#16-diagnóstico).
+- [Preguntas de diagnóstico](../README.md#diagnóstico).
 
 ## Entenderlo
 
@@ -29,21 +31,23 @@ Cada tema tiene un documento canónico. `README.md` resume el uso; aquí está e
 
 ## Extenderlo
 
-- [Añadir un comando de Telegram](how-to/add-command.md).
-- [Añadir un evento de OpenCode](how-to/add-event.md).
-- [Añadir un comando al catálogo](how-to/add-catalog-command.md).
-- [Añadir un dialecto u sistema operativo](how-to/add-dialect.md).
-- [Añadir un canal](how-to/add-channel.md).
-- [Añadir un runtime](how-to/add-runtime.md).
+- [Añadir un comando de Telegram](../.opencode/skills/telegram-command/SKILL.md).
+- [Añadir un evento de OpenCode](../.opencode/skills/runtime-event/SKILL.md).
+- [Añadir un comando al catálogo](../.opencode/skills/analyze-command/SKILL.md).
+- [Añadir un dialecto o sistema operativo](../.opencode/skills/analyze-command/SKILL.md).
+- [Añadir un canal o runtime](../.opencode/skills/adapter-contract/SKILL.md).
 - [Adaptadores](reference/adapters.md).
+- [Guías de extensión por tema](how-to/add-command.md).
 
 ## Calidad y proyecto
 
 - [Tests](testing.md).
 - [i18n](i18n.md).
 - [Repositorio y publicación](repository.md).
+- [Release y versión](release.md).
 - [Contribuir](../CONTRIBUTING.md).
 - [Código de conducta](../CODE_OF_CONDUCT.md).
 - [Soporte](../SUPPORT.md).
 - [Privacidad](../PRIVACY.md).
 - [Avisos de terceros](../THIRD-PARTY-NOTICES.md).
+- [Reglas para agentes](../AGENTS.md) y [dueños de reglas](../AGENTS/workflow.md).

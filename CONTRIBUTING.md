@@ -42,7 +42,8 @@ se distribuyen con el plugin, sin impedir el PR.
 
 ## Estilo y arquitectura
 
-- Respeta las reglas de [AGENTS.md](AGENTS.md).
+- Respeta las reglas de [AGENTS.md](AGENTS.md), los dueños de [AGENTS/](AGENTS/workflow.md) y las skills de
+  [`.opencode/skills/`](.opencode/skills/plan-review/SKILL.md).
 - Mantén las fronteras descritas en [ARCHITECTURE.md](ARCHITECTURE.md) y [docs/architecture.md](docs/architecture.md).
 - No añadas dependencias nuevas sin justificar el motivo y revisar su licencia.
 - Los identificadores (clases, funciones y variables) están en inglés. Los comentarios y la documentación

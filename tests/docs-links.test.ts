@@ -55,6 +55,8 @@ test("los enlaces relativos de la documentación resuelven", () => {
   const files = [
     ...ROOT_FILES.map((file) => path.join(ROOT, file)),
     ...markdownFiles(path.join(ROOT, "docs")),
+    ...markdownFiles(path.join(ROOT, "AGENTS")),
+    ...markdownFiles(path.join(ROOT, ".opencode/skills")),
   ];
   const broken: string[] = [];
   for (const file of files) {
