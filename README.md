@@ -88,18 +88,17 @@ La estructura del plugin vive en `plugins/telegram-bridge-guardian/`: `contracts
 
 ## Configuración de Telegram
 
-### Crear el bot y obtener los IDs
+La guía completa de creación del bot, obtención de IDs con la API de Telegram, guardado de credenciales con
+permisos `600`, comprobaciones de entorno y autorización en grupos está en
+[docs/start/instalacion-telegram.md](docs/start/instalacion-telegram.md).
 
-1. Abre Telegram, busca `@BotFather` y envía `/newbot`.
-2. Copia el token HTTP API; es una credencial de administración. Si se expone, revócala con `/token`.
-3. Abre el chat del bot, envía `/start` y otro mensaje. Un bot no puede iniciar una conversación privada.
-4. Obtén `TELEGRAM_CHAT_ID` y `TELEGRAM_ALLOWED_USER_IDS` sin dejar el token en el historial. No compartas la
-   salida de `getUpdates`: puede contener nombres, IDs y mensajes.
-5. Guarda las credenciales en un archivo privado, por ejemplo `~/.config/opencode/telegram.env`, con permisos
-   `600`. La plantilla está en [`telegram.env.example`](telegram.env.example).
+Resumen mínimo:
 
-En grupos se exige allowlist explícita y solo se aceptan mensajes que empiezan por `/`. El chat entrante debe
-coincidir exactamente con `TELEGRAM_CHAT_ID`; usa IDs numéricos, nunca usernames.
+1. Crea un bot con `@BotFather` y guarda su token como credencial de administración.
+2. Envía `/start` y otro mensaje al bot; obtén `TELEGRAM_CHAT_ID` y `TELEGRAM_ALLOWED_USER_IDS`.
+3. Define las variables en el proceso que inicia OpenCode o cárgalas desde un `telegram.env` privado.
+4. En grupos, usa allowlist numérica y mensajes que empiecen por `/`; el texto libre se ignora y se usa
+   `/prompt`.
 
 ### Variables imprescindibles
 

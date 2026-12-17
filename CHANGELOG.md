@@ -33,6 +33,11 @@ y la garantía que mantiene, no un inventario de funciones.
   versión, empaquetado y publicación.
 - Las pruebas documentales comprueban enlaces de `AGENTS/` y `.opencode/skills/`, frontmatter de skills, mapa de
   dueños y ausencia de `AGENTS.md` dentro del plugin.
+- Las skills conservan ejemplos, reglas, tests y documentos a actualizar de las guías anteriores; catálogo,
+  dialectos, canales y runtimes tienen skills propias.
+- `docs/start/instalacion-telegram.md` conserva la creación del bot, obtención de IDs, credenciales y grupos.
+- `docs/command-reference.md`, `docs/repository.md`, `docs/release.md` y `AGENTS/workflow.md` recuperan
+  comportamiento de comandos, checklist de publicación, release manual y checklist completo de cierre.
 
 ## [1.0.0] - 2026-12-01
 

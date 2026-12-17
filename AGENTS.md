@@ -15,10 +15,13 @@ Carga la skill que corresponda antes de empezar una tarea que encaje con su desc
 |---|---|
 | Analizar sin editar, revisar informes, diagnosticar o planificar | [`plan-review`](.opencode/skills/plan-review/SKILL.md) |
 | Revisar informes de permisos y logs, simular perfiles y limpiar artefactos | [`permission-audit`](.opencode/skills/permission-audit/SKILL.md) |
-| Añadir o corregir catálogo, rutas, dialectos, capacidades o `unknown` | [`analyze-command`](.opencode/skills/analyze-command/SKILL.md) |
+| Corregir analizador, AST, rutas, secretos, capacidades o `unknown` | [`analyze-command`](.opencode/skills/analyze-command/SKILL.md) |
+| Añadir o corregir un `CommandSpec` del catálogo | [`catalog-command`](.opencode/skills/catalog-command/SKILL.md) |
+| Añadir o modificar un dialecto, plataforma o rutas por SO | [`dialect-platform`](.opencode/skills/dialect-platform/SKILL.md) |
 | Añadir o modificar comandos de Telegram | [`telegram-command`](.opencode/skills/telegram-command/SKILL.md) |
 | Añadir o modificar eventos de OpenCode | [`runtime-event`](.opencode/skills/runtime-event/SKILL.md) |
-| Añadir o modificar un canal o runtime | [`adapter-contract`](.opencode/skills/adapter-contract/SKILL.md) |
+| Añadir o modificar un canal de notificación | [`channel-adapter`](.opencode/skills/channel-adapter/SKILL.md) |
+| Añadir o modificar un runtime | [`runtime-adapter`](.opencode/skills/runtime-adapter/SKILL.md) |
 | Tocar permisos, autoaprobación, secretos, rutas o tarjetas | [`security-review`](.opencode/skills/security-review/SKILL.md) |
 | Cambiar documentación, referencias, enlaces o changelog | [`docs-sync`](.opencode/skills/docs-sync/SKILL.md) |
 | Elegir y ejecutar la verificación del build | [`build-verify`](.opencode/skills/build-verify/SKILL.md) |
@@ -60,10 +63,11 @@ Las skills contienen el procedimiento paso a paso; las reglas de `AGENTS/` son e
 
 ## 3. Lecturas mínimas antes de tocar código
 
-1. `README.md` y `docs/index.md`.
+1. [`README.md`](README.md) y [`docs/index.md`](docs/index.md).
 2. El fichero de `AGENTS/` del área afectada.
-3. `docs/invariants.md`, `docs/architecture.md`, `docs/command-analysis.md`, `docs/environment.md`,
-   `docs/diagnostics.md` y `SECURITY.md` cuando el cambio los afecte.
+3. [`docs/invariants.md`](docs/invariants.md), [`docs/architecture.md`](docs/architecture.md),
+   [`docs/command-analysis.md`](docs/command-analysis.md), [`docs/environment.md`](docs/environment.md),
+   [`docs/diagnostics.md`](docs/diagnostics.md) y [`SECURITY.md`](SECURITY.md) cuando el cambio los afecte.
 4. La skill correspondiente de `.opencode/skills/`.
 
 ## 4. Comandos principales
@@ -101,3 +105,5 @@ Antes de entregar:
 - [ ] He revisado informes y logs si estaba en modo plan.
 - [ ] He incluido el resumen, el commit recomendado, la decisión de versión y los próximos pasos cuando sea un build.
 - [ ] No hay secretos, rutas absolutas ni comandos completos en la respuesta.
+
+El checklist completo de cierre y versión vive en [`AGENTS/workflow.md`](AGENTS/workflow.md#checklist-antes-de-entregar).

@@ -1,4 +1,9 @@
 # Añadir un dialecto o sistema operativo
 
-La guía paso a paso vive en [`.opencode/skills/analyze-command/SKILL.md`](../../.opencode/skills/analyze-command/SKILL.md).
-El modelo de dialectos, plataformas y catálogo está en [command-analysis.md](../command-analysis.md).
+Esta tarea cubre implementar un `ShellDialect`, la semántica de rutas por plataforma, la detección de
+plataforma y las pruebas de compatibilidad. El procedimiento paso a paso está en
+[`.opencode/skills/dialect-platform/SKILL.md`](../../.opencode/skills/dialect-platform/SKILL.md).
+
+Antes de empezar, revisa [compatibility.md](../compatibility.md), [command-analysis.md](../command-analysis.md)
+y [invariants.md](../invariants.md). No dupliques listas de plataformas ni perfiles de usuario fuera de
+`command-analysis/paths/`.

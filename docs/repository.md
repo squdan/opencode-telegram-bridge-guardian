@@ -40,6 +40,30 @@ Mantén fuera del repositorio:
 Antes de publicar, revisa que no aparezcan rutas personales, nombres de máquina, IDs de chat ni secretos en el
 árbol ni en el historial nuevo. `git ls-files` no debe incluir artefactos locales ni credenciales.
 
+## Requisitos de la cuenta
+
+- Cuenta de GitHub con 2FA o passkey y correo verificado.
+- Repositorio público con GitHub Actions habilitado.
+- Acceso a la configuración de seguridad y protección de ramas del repositorio.
+
+## Creación del repositorio público
+
+1. Crea un repositorio vacío, sin README, licencia ni `.gitignore`, para evitar conflictos.
+2. Nombre: `opencode-telegram-bridge-guardian`.
+3. Visibilidad: pública.
+4. Descripción: plugin de OpenCode V2 para supervisar sesiones y permisos desde Telegram.
+5. Topics recomendados: `opencode`, `telegram`, `plugin`, `permissions`, `guardian`, `gplv3`.
+6. Rama por defecto: `master`.
+7. Activa Issues; Wiki y Projects son opcionales.
+8. Añade el remoto y sube la rama cuando el contenido esté revisado:
+
+   ```bash
+   git remote add origin https://github.com/squdan/opencode-telegram-bridge-guardian.git
+   git push -u origin master
+   ```
+
+9. Conserva una copia privada hasta validar CI, CodeQL, dependency review y la release pública.
+
 ## Configuración de GitHub
 
 ### Seguridad
@@ -57,6 +81,19 @@ Antes de publicar, revisa que no aparezcan rutas personales, nombres de máquina
 - Dependabot agrupa actualizaciones semanales de npm y GitHub Actions.
 - La auditoría de CI separa runtime (bloqueante), críticos de desarrollo (bloqueante) y altos de desarrollo
   (informativo). Los avisos altos de tooling que no se distribuye no impiden fusionar el PR.
+
+## Checklist antes del primer push
+
+- [ ] `npm ci`, typecheck, tests y auditoría pasan.
+- [ ] `npm audit --omit=dev --audit-level=high` y `npm audit --audit-level=critical` no reportan
+      vulnerabilidades.
+- [ ] No hay rutas personales ni nombres de máquina en código, tests o documentación.
+- [ ] No hay secretos, tokens ni IDs de chat en el árbol ni en el historial nuevo.
+- [ ] `git ls-files` no incluye `node_modules/`, `dist/`, `reports/`, logs, `service.json` ni credenciales.
+- [ ] Los enlaces internos de la documentación resuelven.
+- [ ] Los logs y los informes se han revisado y no contienen secretos ni rutas personales.
+- [ ] El paquete incluye licencia y avisos.
+- [ ] La rama por defecto es `master`.
 
 ## Mantenimiento
 

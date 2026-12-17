@@ -6,6 +6,7 @@ paso de tareas viven en `.opencode/skills/`; este directorio no las duplica.
 ## Empezar
 
 - [Qué es y qué no es](start/que-es.md).
+- [Instalación y configuración de Telegram](start/instalacion-telegram.md).
 - [Cómo se decide un permiso](start/como-se-decide-un-permiso.md).
 - [README](../README.md): instalación, configuración rápida y comandos.
 - [Variables de entorno](environment.md): referencia completa y niveles de configuración.
@@ -35,7 +36,8 @@ paso de tareas viven en `.opencode/skills/`; este directorio no las duplica.
 - [Añadir un evento de OpenCode](../.opencode/skills/runtime-event/SKILL.md).
 - [Añadir un comando al catálogo](../.opencode/skills/analyze-command/SKILL.md).
 - [Añadir un dialecto o sistema operativo](../.opencode/skills/analyze-command/SKILL.md).
-- [Añadir un canal o runtime](../.opencode/skills/adapter-contract/SKILL.md).
+- [Añadir un canal](../.opencode/skills/channel-adapter/SKILL.md).
+- [Añadir un runtime](../.opencode/skills/runtime-adapter/SKILL.md).
 - [Adaptadores](reference/adapters.md).
 - [Guías de extensión por tema](how-to/add-command.md).
 

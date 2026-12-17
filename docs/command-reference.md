@@ -45,8 +45,59 @@ segura. La tabla indica qué entrada activa cada flujo y qué efecto tiene para 
 
 ## Reglas de uso
 
-- En grupos solo se aceptan comandos; el texto libre se ignora.
+- En privado, el texto libre se envía como prompt; en grupos se ignora y se usa `/prompt`.
 - `sí`, `siempre` y `no` solo se aplican si hay exactamente un grupo pendiente.
 - Un token caducado responde con un aviso; no se inventa la decisión.
 - El comando completo solo se muestra en la vista explícita `🔎 Comando`.
 - Los detalles de una solicitud ya decidida se conservan mientras dure la petición actual.
+- El menú se publica al arrancar desde el manifiesto; no depende de una configuración antigua de BotFather.
+
+## Modo y sesiones
+
+- `/mode` usa `ctx.session.switchAgent` y solo permite `plan` y `build`.
+- Si la sesión o cualquier subagente tiene ejecución, shell, entrada en cola, permiso o formulario pendiente, el
+  cambio de modo se rechaza.
+- `/sessions` muestra solo sesiones raíz del workspace actual, con estado, workspace y botones.
+- `/use` verifica el ID antes de seleccionar una sesión.
+
+## Historial y auditoría
+
+- `/audit` muestra las sesiones activas con un botón por sesión. Al elegir una, devuelve un resumen global de su
+  última petición y una lista compacta paginada de decisiones (9 por página) con un botón por decisión.
+- Cada detalle muestra comando resumido, decisión local, decisión del LLM, motivos, capacidades y hash.
+- `/audit policy` muestra los cambios de política de autoaprobación.
+- El panel muestra contadores de decisiones manuales, automáticas y rechazadas por sesión, y botones para la
+  solicitud original y la auditoría.
+- La auditoría guarda riesgo, decisión local, LLM, motivo, capacidades y hash; nunca el comando completo.
+- Al iniciar una nueva petición se limpia el historial visible de esa sesión: auditoría de solicitud,
+  decisiones, botones de solicitud/resultado y snapshots de permisos decididos.
+- Al parar el plugin se limpia todo el historial en memoria; no se persiste en disco.
+- Los permisos y formularios que siguen pendientes no se borran al iniciar una petición.
+
+## Formularios, progreso y cierre
+
+- OpenCode puede pedir datos con formularios. El plugin notifica la interacción, publica opciones y permite
+  responder por Telegram cuando el campo es seguro.
+- Los campos externos, tipos desconocidos o eventos sin `sessionID`/ID verificable se derivan a OpenCode; no se
+  simulan respuestas.
+- Si la pregunta bloquea el cierre y ya existe texto del asistente, se publica antes un aviso «📄 Resultado
+  disponible» con el botón «Mostrar resultado»; la solicitud sigue abierta.
+- El panel incluye «📝 Mostrar solicitud» y «🛡️ Auditoría». Si el panel está desactivado, el aviso de inicio
+  conserva «📝 Mostrar solicitud» y «⏳ Comprobar estado».
+- El progreso se envía solo cuando hay texto intermedio y el operador lo ha activado.
+- El cierre se emite una vez por árbol: espera a la raíz, subagentes, shells, entradas en cola, permisos y
+  formularios.
+- `session.idle` y `session.status` no se tratan como éxito. La señal de éxito es
+  `session.execution.succeeded`, con ventana de quietud y watchdog.
+- El mensaje de cierre incluye «📄 Mostrar resultado» para recuperar la respuesta final.
+- Un nuevo paso o actividad reinicia la ventana; error e interrupción tienen su propio estado.
+
+## Seguridad visible
+
+- Solo el chat autorizado y la allowlist pueden operar; los eventos de otro workspace se ignoran.
+- Todo mensaje pasa por redacción de secretos y saneamiento de controles bidi/zero-width.
+- Las tarjetas muestran campos seguros truncados; el JSON crudo del input no se envía.
+- El comando completo solo se muestra en `🔎 Comando`.
+- Los snapshots de permisos decididos viven en memoria durante la petición actual.
+- El análisis con OpenCode Go es opcional y no recibe credenciales.
+- Los procesos auxiliares no heredan secretos del proceso principal.

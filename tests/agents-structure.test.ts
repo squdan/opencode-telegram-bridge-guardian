@@ -59,10 +59,23 @@ test("AGENTS.md enlaza todos los dueños de AGENTS/ y todas las skills", () => {
   }
 });
 
-test("cada skill tiene frontmatter con nombre y descripción", () => {
+test("cada skill tiene frontmatter, procedimiento y reglas", () => {
   for (const file of markdownFiles(path.join(ROOT, ".opencode/skills"))) {
     const text = fs.readFileSync(file, "utf8");
-    assert.match(text, /^---\r?\nname: .+\r?\ndescription: .+\r?\n---\r?\n/, path.relative(ROOT, file));
+    const relative = path.relative(ROOT, file);
+    assert.match(text, /^---\r?\nname: .+\r?\ndescription: .+\r?\n---\r?\n/, relative);
+    assert.match(text, /^## Procedimiento$/m, `${relative}: falta ## Procedimiento`);
+    assert.match(text, /^## Reglas$/m, `${relative}: falta ## Reglas`);
+  }
+});
+
+test("las guías how-to orientan y enlazan a la skill canónica", () => {
+  for (const file of markdownFiles(path.join(ROOT, "docs/how-to"))) {
+    const text = fs.readFileSync(file, "utf8");
+    const relative = path.relative(ROOT, file);
+    assert.ok(text.includes(".opencode/skills/"), `${relative}: no enlaza a una skill`);
+    assert.ok(text.trim().split(/\r?\n/).length >= 5, `${relative}: guía demasiado vacía`);
+    assert.ok(text.length > 250, `${relative}: falta contexto de la tarea`);
   }
 });
 
@@ -77,6 +90,7 @@ test("docs/index.md mantiene los documentos canónicos y release", () => {
     "release.md",
     "repository.md",
     "testing.md",
+    "start/instalacion-telegram.md",
     "reference/capabilities.md",
   ]) {
     assert.ok(index.includes(`(${doc})`) || index.includes(`(docs/${doc})`), `falta en docs/index.md: ${doc}`);

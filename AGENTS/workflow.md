@@ -164,3 +164,30 @@ referirse a la tarea ejecutada o a mejoras del proyecto:
 Si no hay ninguna acción pendiente, indicarlo expresamente. No incluir comandos completos, secretos ni datos
 crudos.
 
+## Checklist antes de entregar
+
+- [ ] He leído las reglas y la documentación relevante.
+- [ ] No he copiado ni ejecutado secretos, ni siquiera procedentes de logs, informes o la conversación.
+- [ ] He revisado los informes y logs configurados si estaba en modo plan.
+- [ ] He clasificado cada error de log y corregido los del proyecto con test.
+- [ ] He incluido una alerta si se aceptó un permiso sensible o peligroso.
+- [ ] He incluido el bloque `## Commit recomendado`.
+- [ ] El commit recomendado incluye el trailer `Signed-off-by`.
+- [ ] He comprobado si el historial de Git está limpio antes de decidir la versión.
+- [ ] Si el historial no está limpio, no he incrementado la versión y lo he indicado.
+- [ ] Si el historial está limpio, he aplicado `major`, `minor` o `patch` según corresponda.
+- [ ] He actualizado `package.json`, `plugins/telegram-bridge-guardian/VERSION` y `CHANGELOG.md` cuando había
+  incremento.
+- [ ] He indicado la versión anterior, la nueva y el motivo en el resultado y en el commit.
+- [ ] He añadido la sección `## Próximos pasos` al terminar el build.
+- [ ] El cambio es mínimo y respeta las fronteras de la arquitectura.
+- [ ] He añadido el test de regresión.
+- [ ] `npm run check` pasa.
+- [ ] `npm run check:tests` pasa.
+- [ ] `npm test` pasa.
+- [ ] No hay secretos, datos crudos, rutas absolutas ni comandos completos en la respuesta.
+- [ ] He actualizado i18n, docs y CHANGELOG si aplica.
+- [ ] La documentación no contiene narrativa de cambios; `CHANGELOG.md` queda fuera de esta regla.
+- [ ] He borrado solo los informes y logs procesados correctamente y he explicado los que quedan.
+- [ ] El resumen final indica hallazgos, cambios y verificaciones.
+
